@@ -20,8 +20,12 @@ export async function POST(req: NextRequest) {
   let event: Stripe.Event;
   try {
     event = stripe().webhooks.constructEvent(body, sig, secret);
-  } catch {
-    return NextResponse.json({ error: "bad signature" }, { status: 400 });
+  } catch (err) {
+    console.error("[stripe] bad webhook signature:", (err as Error)?.message);
+    return NextResponse.json(
+      { error: "bad signature", hint: "STRIPE_WEBHOOK_SECRET must match the currently running `stripe listen` session (starts with whsec_)." },
+      { status: 400 },
+    );
   }
 
   const db = supabaseAdmin();

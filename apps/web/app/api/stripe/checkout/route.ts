@@ -43,7 +43,19 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ url: session.url });
   } catch (err) {
-    console.error("[stripe] checkout failed:", (err as Error)?.message);
+    const msg = (err as Error)?.message ?? "";
+    if (msg.includes("INVALID_PRICE_ID") || msg.includes("MISSING_STRIPE_PRICE")) {
+      return NextResponse.json(
+        {
+          error: "price_id_invalid",
+          hint:
+            "STRIPE_PRICE_MONTHLY / STRIPE_PRICE_ANNUAL must be Stripe price IDs (price_...) from a " +
+            "recurring price in test mode — not the amount (9.99). Dashboard → Product catalog → your product → copy the price ID.",
+        },
+        { status: 501 },
+      );
+    }
+    console.error("[stripe] checkout failed:", msg);
     return NextResponse.json({ error: "checkout_failed" }, { status: 500 });
   }
 }

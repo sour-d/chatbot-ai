@@ -15,8 +15,10 @@ export function isStripeConfigured(): boolean {
 
 /** Plan -> Stripe price id (user creates products/prices in test mode). */
 export function priceIdFor(plan: "monthly" | "annual"): string {
+  const name = plan === "annual" ? "STRIPE_PRICE_ANNUAL" : "STRIPE_PRICE_MONTHLY";
   const id = plan === "annual" ? process.env.STRIPE_PRICE_ANNUAL : process.env.STRIPE_PRICE_MONTHLY;
-  if (!id) throw new Error(`Missing STRIPE_PRICE_${plan === "annual" ? "ANNUAL" : "MONTHLY"}`);
+  if (!id) throw new Error(`MISSING_${name}`);
+  if (!id.startsWith("price_")) throw new Error(`INVALID_PRICE_ID:${name}`);
   return id;
 }
 
