@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import { PersonaCard } from "@/components/PersonaCard";
 import { AppNav } from "@/components/AppNav";
 import { Skeleton } from "@/components/ui";
-import { listPersonas, getMe } from "@/lib/data";
+import { listPersonas, getMe, getBlockedPersonaIds } from "@/lib/data";
 import { supabaseServer } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
 import type { Persona } from "@repo/types";
@@ -18,9 +18,9 @@ function filterPersonas(personas: Persona[], q?: string): Persona[] {
   );
 }
 
-async function PersonaGrid({ q }: { q?: string }) {
-  const personas = await listPersonas();
-  const shown = filterPersonas(personas, q);
+async function PersonaGrid({ q, userId }: { q?: string; userId: string }) {
+  const [personas, blocked] = await Promise.all([listPersonas(), getBlockedPersonaIds(userId)]);
+  const shown = filterPersonas(personas, q).filter((p) => !blocked.has(p.id));
   if (shown.length === 0) {
     return (
       <p className="mt-16 text-center text-sm text-muted">
@@ -64,7 +64,7 @@ export default async function Discover({ searchParams }: { searchParams: Promise
           {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-40" />)}
         </div>
       }>
-        <PersonaGrid q={q} />
+        <PersonaGrid q={q} userId={auth.user.id} />
       </Suspense>
     </main>
   );

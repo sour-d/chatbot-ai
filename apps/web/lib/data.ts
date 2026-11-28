@@ -86,6 +86,12 @@ export async function listMemoryRows(userId: string, personaId: string): Promise
   return (data ?? []).map((m) => ({ id: m.id, content: m.content, pinned: m.pinned, updatedAt: m.updated_at }));
 }
 
+export async function getBlockedPersonaIds(userId: string): Promise<Set<string>> {
+  const sb = await supabaseServer();
+  const { data } = await sb.from("blocks").select("persona_id").eq("user_id", userId);
+  return new Set((data ?? []).map((r) => r.persona_id as string));
+}
+
 export interface CompanionRow {
   id: string;
   personaId: string;

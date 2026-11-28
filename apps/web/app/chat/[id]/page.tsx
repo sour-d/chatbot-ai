@@ -19,6 +19,10 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
     .from("conversations").select("id, persona_id, personas(name, intro_message)")
     .eq("id", id).eq("user_id", userId).single();
   if (!convo) notFound();
+
+  const { data: blocked } = await supabase
+    .from("blocks").select("persona_id").eq("user_id", userId).eq("persona_id", convo.persona_id).maybeSingle();
+  if (blocked) redirect("/chats");
   const personaRow = convo.personas as unknown as { name: string; intro_message: string };
   const personaName = personaRow.name;
 
@@ -35,6 +39,7 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
     <ChatView
       conversationId={id}
       personaName={personaName}
+      personaId={convo.persona_id}
       initialMessages={messages}
       initialRemaining={me.usage.remaining ?? 0}
       premium={me.entitlement.tier === "premium"}

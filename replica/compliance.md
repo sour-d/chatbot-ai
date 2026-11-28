@@ -55,6 +55,7 @@ Last updated: 2026-11-28.
 | AI disclosure label | ✅ built (UI labels + prompt honesty rule) |
 | Crisis protocol | ✅ built (detector + resources + logging) |
 | Minor disclosure hard stop | ✅ built |
+| Report / block (user-facing) | ✅ built (`/api/reports`, `/api/blocks`; in-chat menu; catalog + send-time enforcement) |
 | Privacy policy / Terms | ✅ built (`/legal/privacy`, `/legal/terms`) |
 | Data export (DSAR) | ✅ built (`/api/me/export`) |
 | Account deletion (cascade) | ✅ built (`DELETE /api/me`, storage cleanup job pending) |

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Send, Brain } from "lucide-react";
+import { ChatActionsMenu } from "./ChatActionsMenu";
 import { toast } from "sonner";
 import type { Message } from "@repo/types";
 import { FREE_DAILY_LIMIT } from "@repo/types";
@@ -10,9 +11,9 @@ import { FREE_DAILY_LIMIT } from "@repo/types";
 interface StreamMeta { personaName: string; premium: boolean }
 
 export function ChatView({
-  conversationId, personaName, initialMessages, initialRemaining, premium,
+  conversationId, personaName, personaId, initialMessages, initialRemaining, premium,
 }: {
-  conversationId: string; personaName: string; initialMessages: Message[]; initialRemaining: number; premium: boolean;
+  conversationId: string; personaName: string; personaId: string; initialMessages: Message[]; initialRemaining: number; premium: boolean;
 }) {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [remaining, setRemaining] = useState(premium ? -1 : initialRemaining);
@@ -112,6 +113,7 @@ export function ChatView({
         >
           <Brain size={15} aria-hidden /> Memory
         </a>
+        <ChatActionsMenu personaId={personaId} personaName={personaName} />
         {!premium ? (
           <span className="ml-auto text-xs text-muted" aria-live="polite">
             {Math.max(remaining, 0)} of {FREE_DAILY_LIMIT} free today

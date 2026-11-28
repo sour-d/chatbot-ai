@@ -19,7 +19,7 @@ Payments via Stripe on web,monetization,must,yes,yes,test-mode checkout + portal
 In-app purchases on App Store and Play,monetization,must,yes,no,needs mobile + store accounts
 Premium tier: unlimited messaging,monetization,must,yes,yes,entitlements enforced at send-time; verified premium lifts the cap
 Push notifications for replies and daily openers,engagement,must,yes,no,Phase 5
-Content moderation and safety filters and report/block,safety,must,yes,partial,two-stage gate (keyword + Haiku classifier) verified 422 + logged; report/block UI + real review queue next
+Content moderation and safety filters and report/block,safety,must,yes,yes,two-stage gate + crisis protocol + under-18 stop; in-chat report dialog (5 reasons) + block (filters catalog/chat, 403 on send) — verified live
 Account deletion and data export,account,must,yes,no,Phase 5
 Web app (responsive) alongside mobile,platform,must,yes,partial,responsive web live; mobile app next
 Model routing via internal gateway,cost,must,yes,yes,@repo/ai registry + tier routing + cost micros logging

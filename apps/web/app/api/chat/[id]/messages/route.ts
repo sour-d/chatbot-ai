@@ -24,6 +24,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     .eq("id", conversationId).eq("user_id", userId).single();
   if (!convo) return NextResponse.json({ error: "not found" }, { status: 404 });
 
+  const { data: blocked } = await db
+    .from("blocks").select("persona_id").eq("user_id", userId).eq("persona_id", convo.persona_id).maybeSingle();
+  if (blocked) return NextResponse.json({ error: "blocked" }, { status: 403 });
+
   const persona = convo.personas as unknown as { system_prompt: string; name: string; model_override: string | null };
 
   // moderation gate — crisis protocol, minor hard stop, or block.
