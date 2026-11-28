@@ -46,7 +46,10 @@ export default async function Discover({ searchParams }: { searchParams: Promise
   return (
     <main className="mx-auto max-w-5xl px-4 pb-24 pt-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Discover</h1>
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">Kithra</p>
+          <h1 className="text-lg font-semibold">Discover</h1>
+        </div>
         <AppNav />
       </header>
 

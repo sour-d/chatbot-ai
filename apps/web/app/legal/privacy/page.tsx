@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Privacy — Chat" };
+export const metadata = { title: "Privacy — Kithra" };
 
 export default function Privacy() {
   return (
@@ -11,7 +11,7 @@ export default function Privacy() {
 
       <h2 className="mt-6 font-semibold">1. Who we are</h2>
       <p className="mt-1 text-muted">
-        [OPERATOR NAME / ENTITY], [ADDRESS], contact: [EMAIL]. We operate this app ("Chat"). We are the data controller
+        [OPERATOR NAME / ENTITY], [ADDRESS], contact: [EMAIL]. We operate Kithra. We are the data controller
         for the personal data described here. This app is for adults only (18+).
       </p>
 

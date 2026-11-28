@@ -23,3 +23,4 @@ Harder than expected: streaming + persistence interleaving (assistant row persis
 | 2026-11-28 | Phase 5: report/block | done | in-chat menu (report dialog with 5 reasons, block); blocked personas vanish from Discover (verified) and chat returns 403; reports + blocks tables with RLS; severe reasons also logged to moderation queue |
 | 2026-11-28 | Mobile parity | done | memory screen (add/pin/delete) + report/block actions via Alert menu; memory/report/block APIs now accept bearer tokens; mobile tsc clean |
 | 2026-11-28 | Phase 6: Playwright E2E | done | 7/7 green in 19.5s, no model calls (chat SSE mocked): auth guard, sign-in, search, streaming UI, memory CRUD, report, paywall |
+| 2026-11-28 | Phase 9: brand | done (working) | Kithra + terracotta palette applied web/mobile; tokens + legal + metadata updated; contrast 19/0; sweep clean; E2E 7/7 green. Trademark/domain checks pending |

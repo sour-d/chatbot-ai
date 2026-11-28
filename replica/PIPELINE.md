@@ -12,7 +12,7 @@ This file is the resume point for every session. See the `product-pipeline` skil
 - [~] Phase 6 — Test — STARTED 2026-11-28: Playwright 7/7 green (auth, catalog, streaming with mocked SSE, memory CRUD, report, paywall). Plan: replica/test-plan.md. Gaps listed there.
 - [ ] Phase 7 — Parity (replica-diff). Gate: all must-features done
 - [ ] Phase 8 — Market signal (replica-entrepreneur)
-- [ ] Phase 9 — Brand (replica-brand). Gate: sweep clean
+- [~] Phase 9 — Brand — WORKING BRAND 2026-11-28: **Kithra**, clay/terracotta accent, voice guide, logo brief. Sweep clean; contrast 19/0. Name checks (trademark/domain/handles) TO RUN — see replica/brand.md
 - [ ] Phase 10 — Launch assets (replica-launch)
 - [ ] Phase 11 — Deploy (replica-deploy). Gate: preflight all green
 - [ ] Phase 12 — Operate & iterate (ongoing)

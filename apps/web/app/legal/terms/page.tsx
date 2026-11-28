@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Terms — Chat" };
+export const metadata = { title: "Terms — Kithra" };
 
 export default function Terms() {
   return (

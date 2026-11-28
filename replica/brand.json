@@ -1,0 +1,14 @@
+{
+  "name": "Kithra",
+  "tagline": "Text real people.",
+  "avoid": [
+    "Character.AI", "Character AI", "c.ai", "Replika", "Chai", "Talkie", "Candy.ai",
+    "Nomi", "Kindroid", "Janitor AI", "PolyBuzz", "CrushOn"
+  ],
+  "domains": [
+    "character.ai", "replika.ai", "replika.com", "chai-ai.com", "candy.ai",
+    "talkie-ai.com", "nomi.ai", "kindroid.ai", "janitorai.com", "polybuzz.ai"
+  ],
+  "colors": ["#6d28d9", "#23a8f2", "#7b3ff2", "#ff5c8a"],
+  "_note": "colors includes our old placeholder violet so leftovers are caught. Competitor colours are screening targets, not legal fact."
+}

@@ -61,7 +61,7 @@ export default function Discover() {
       />
 
       {loading ? (
-        <ActivityIndicator className="mt-16" color="#6d28d9" />
+        <ActivityIndicator className="mt-16" color="#b4432f" />
       ) : (
         <FlatList
           className="mt-4"

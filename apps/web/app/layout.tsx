@@ -6,7 +6,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Chat",
+  title: "Kithra",
   description: "Text real people. Real chemistry, real boundaries.",
 };
 
