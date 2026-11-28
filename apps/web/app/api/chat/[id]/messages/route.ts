@@ -75,8 +75,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   // atomic daily limit — 402 sends the client to the paywall
-  const me = await getMe(userId);
-  const remaining = await consumeMessageAllowance(me.entitlement.tier === "premium");
+  const me = await getMe(userId, supabase);
+  const remaining = await consumeMessageAllowance(me.entitlement.tier === "premium", supabase);
   if (remaining !== -1 && remaining <= 0) {
     return NextResponse.json({ error: "limit_reached" }, { status: 402 });
   }
@@ -87,7 +87,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     .select("id, created_at").single();
   if (insErr && insErr.code !== "23505") return NextResponse.json({ error: "insert failed" }, { status: 500 });
 
-  const memories = await getMemories(userId, convo.persona_id as string);
+  const memories = await getMemories(userId, convo.persona_id as string, supabase);
   const system = assembleSystemPrompt(persona.system_prompt, memories);
   const { data: history } = await db.from("messages")
     .select("role, text").eq("conversation_id", conversationId).order("created_at").limit(24);

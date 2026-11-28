@@ -66,8 +66,8 @@ export async function listMessages(conversationId: string, userId: string): Prom
   }));
 }
 
-export async function getMemories(userId: string, personaId: string): Promise<string[]> {
-  const sb = await supabaseServer();
+export async function getMemories(userId: string, personaId: string, client?: SupabaseClient): Promise<string[]> {
+  const sb = client ?? (await supabaseServer());
   const { data } = await sb
     .from("memories").select("content").eq("user_id", userId).eq("persona_id", personaId)
     .order("pinned", { ascending: false }).limit(30);
@@ -136,8 +136,8 @@ export async function listCompanions(userId: string): Promise<CompanionRow[]> {
   }));
 }
 
-export async function getMe(userId: string): Promise<Me> {
-  const db = await supabaseServer();
+export async function getMe(userId: string, client?: SupabaseClient): Promise<Me> {
+  const db = client ?? (await supabaseServer());
   const [{ data: profile }, { data: ent }, { data: usage }] = await Promise.all([
     db.from("profiles").select("display_name, birthdate").eq("id", userId).maybeSingle(),
     db.from("entitlements").select("tier, source, expires_at").eq("user_id", userId).maybeSingle(),
@@ -155,9 +155,9 @@ export async function getMe(userId: string): Promise<Me> {
 }
 
 /** Atomic daily-limit increment (schema.sql RPC, security definer). Returns -1 when premium. */
-export async function consumeMessageAllowance(premium: boolean): Promise<number> {
+export async function consumeMessageAllowance(premium: boolean, client?: SupabaseClient): Promise<number> {
   if (premium) return -1;
-  const db = await supabaseServer();
+  const db = client ?? (await supabaseServer());
   const { data, error } = await db.rpc("increment_usage", { p_limit: FREE_DAILY_LIMIT });
   if (error) throw error;
   const row = (data as { msgs_today: number; remaining: number }[])[0] ?? { remaining: 0 };
