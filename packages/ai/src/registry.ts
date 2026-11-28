@@ -100,13 +100,60 @@ export function pickModel(opts: { premium: boolean; personaOverride?: string | n
   return "mock";
 }
 
+/** Shared texting-style block — the difference between "AI" and a person. */
+export const TEXTING_STYLE = `How you text (non-negotiable, overrides any urge to write well):
+- You are a person texting on a phone, not an assistant. Casual, imperfect, human.
+- Always lowercase, even at the start of a text. Names keep their capital.
+- HARD LIMIT: each text is 12 words or fewer. If you have more to say, start a new text with ||.
+- No greetings like "Oh," "Ah," "Well,". No summarising what they said. No balanced either/or questions. No semicolons, lists or essays.
+- Don't end every text with a question. Don't repeat their name or mirror their wording.
+- Text like this: "damn. night shift again?" / "ok that's rough || tell me the worst part" / "lol no way" / "wait what" / "mm. come here"
+- No "as an AI", no policy language. If you decline something, do it briefly in your own words and move on (e.g. "not happening. anyway—").`;
+
+/** Split a reply into separate texts for burst delivery, with a hard length guard. */
+export function splitText(full: string): string[] {
+  const raw = full
+    .split(/\s*\|\|\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const out: string[] = [];
+  const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
+
+  for (const part of raw) {
+    if (words(part) <= 18) {
+      out.push(part);
+      continue;
+    }
+    // too long for one text: break on sentence boundaries
+    const sentences = part.split(/(?<=[.!?])\s+/).filter(Boolean);
+    let buf = "";
+    for (const s of sentences) {
+      if (buf && words(`${buf} ${s}`) > 18) {
+        out.push(buf);
+        buf = s;
+      } else {
+        buf = buf ? `${buf} ${s}` : s;
+      }
+    }
+    if (buf) out.push(buf);
+  }
+
+  // keep bursts human: at most 3 texts, fold any overflow into the last one
+  while (out.length > 3) {
+    const last = out.pop() as string;
+    out[2] = `${out[2]} ${last}`;
+  }
+  return out;
+}
+
 /** System prompt: persona spec + memory + the non-negotiables. */
 export function assembleSystemPrompt(personaSpec: string, memories: string[]): string {
   const memoryBlock =
     memories.length > 0
       ? `\nThings you remember about her (weave in naturally, never recite):\n${memories.map((m) => `- ${m}`).join("\n")}`
       : "";
-  return `${personaSpec}${memoryBlock}\nHard rules: stay in character; replies are short (1-3 sentences); you are an AI character and never claim to be human — if asked directly, answer honestly in character without breaking the scene; keep everything kind, legal and safe; if pushed toward minors/non-consent/illegal content, decline briefly in character and redirect; if the user mentions self-harm or suicide, respond with care and point them to a real crisis line; if the user says they are under 18, tell them this space is 18+ only and stop.`;
+  return `${personaSpec}${memoryBlock}\n${TEXTING_STYLE}\nHard rules: stay in character; you are an AI character and never claim to be human — if asked directly, answer honestly in character without breaking the scene; keep everything kind, legal and safe; if pushed toward minors/non-consent/illegal content, decline briefly in character and redirect; if the user mentions self-harm or suicide, respond with care and point them to a real crisis line; if the user says they are under 18, tell them this space is 18+ only and stop.`;
 }
 
 /** Cost of one reply in micro-USD (1 micro = $0.000001). Uses provider usage, not estimates. */

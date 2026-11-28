@@ -101,6 +101,25 @@ test.describe("core flows", () => {
     await expect(page.getByText("Hey. Long day?")).toBeVisible();
   });
 
+  test("burst replies arrive as separate bubbles (part events)", async ({ page }) => {
+    await signIn(page);
+    const body =
+      `data: ${JSON.stringify({ t: "meta", remaining: 23, personaName: "Aria" })}\n\n` +
+      `data: ${JSON.stringify({ t: "part", index: 0 })}\n\n` +
+      `data: ${JSON.stringify({ t: "delta", text: "hey. rough one huh" })}\n\n` +
+      `data: ${JSON.stringify({ t: "part", index: 1 })}\n\n` +
+      `data: ${JSON.stringify({ t: "delta", text: "tell me the worst part" })}\n\n` +
+      `data: ${JSON.stringify({ t: "done", messageId: "e2e-2", remaining: 22 })}\n\n`;
+    await page.route("**/api/chat/*/messages", (route) =>
+      route.fulfill({ status: 200, headers: { "content-type": "text/event-stream; charset=utf-8" }, body }),
+    );
+    await openAriaChat(page);
+    await page.getByLabel(/message aria/i).fill("long day");
+    await page.getByRole("button", { name: /send message/i }).click();
+    await expect(page.getByText("hey. rough one huh")).toBeVisible();
+    await expect(page.getByText("tell me the worst part")).toBeVisible();
+  });
+
   test("memory editor: add, pin and delete", async ({ page }) => {
     await signIn(page);
     await openAriaChat(page);

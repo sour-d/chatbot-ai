@@ -94,9 +94,24 @@ export function ChatView({
         buffer = lines.pop() ?? "";
         for (const line of lines) {
           if (!line.startsWith("data: ")) continue;
-          const evt = JSON.parse(line.slice(6)) as { t: "delta" | "meta" | "error"; text?: string; remaining?: number; message?: string };
-          if (evt.t === "delta") {
-            setMessages((m) => m.map((x) => (x.id === placeholderId ? { ...x, text: (x.text ?? "") + evt.text } : x)));
+          const evt = JSON.parse(line.slice(6)) as { t: "delta" | "meta" | "part" | "error"; text?: string; remaining?: number; message?: string; index?: number };
+          if (evt.t === "part") {
+            // new text in the burst: start a fresh bubble unless the current one is empty
+            setMessages((m) => {
+              const last = m[m.length - 1];
+              if (last && last.id.startsWith("stream-") && !last.text) return m;
+              return [...m, {
+                id: `stream-${clientUuid}-${evt.index ?? m.length}`,
+                conversationId, role: "assistant" as const, type: "text" as const,
+                text: "", createdAt: new Date().toISOString(),
+              }];
+            });
+          } else if (evt.t === "delta") {
+            setMessages((m) => {
+              const last = m[m.length - 1];
+              if (!last || !last.id.startsWith("stream-")) return m;
+              return m.map((x) => (x.id === last.id ? { ...x, text: (x.text ?? "") + evt.text } : x));
+            });
           } else if (evt.t === "meta" && typeof evt.remaining === "number") {
             setRemaining(evt.remaining);
           } else if (evt.t === "error") {

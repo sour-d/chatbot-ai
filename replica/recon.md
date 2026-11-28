@@ -32,6 +32,7 @@ Pick a person from a catalog of 100, text them 1-on-1 — they remember you, hav
 - **Romance, not servitude.** Flirting exists and chemistry can build; she never fawns, never calls the user "master/honey" unprompted, never offers explicit content.
 - **No "companion" language** in names, taglines, bios or UI. She is a person you're texting, not a product feature.
 - Boundaries are part of the character (and are enforced by moderation, not just the prompt).
+- **Texting style is engine-level, not optional**: lowercase, 12 words max per text, up to 3 texts per burst, human pauses, no assistant voice, no policy language. (TEXTING_STYLE in packages/ai)
 
 ## Screens
 

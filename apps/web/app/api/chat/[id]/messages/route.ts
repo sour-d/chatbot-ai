@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { assembleSystemPrompt, streamReply, pickModel, MODELS, replyCostMicros, classifyMessage, CRISIS_REPLY } from "@repo/ai";
+import { assembleSystemPrompt, generateReply, splitText, pickModel, MODELS, replyCostMicros, classifyMessage, CRISIS_REPLY } from "@repo/ai";
 import { getRequestAuth } from "@/lib/auth-request";
 import { consumeMessageAllowance, getMe, getMemories } from "@/lib/data";
 import { maybeExtractMemories } from "@/lib/extraction";
@@ -8,6 +8,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 interface Teaser { id: string; text: string; type: "text" | "photo"; createdAt: string }
 
@@ -85,7 +87,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "filtered", category: verdict.category }, { status: 422 });
   }
 
-  // Crisis: fixed safety protocol (never model-generated, never paywalled). Persists both sides.
+  const encoder = new TextEncoder();
+  const sse = (obj: unknown) => encoder.encode(`data: ${JSON.stringify(obj)}\n\n`);
+
+  // Crisis: fixed safety protocol (never model-generated, never paywalled).
   if (verdict.kind === "crisis") {
     const remainingNow = unlimited ? -1 : (me.usage.remaining ?? 0);
     await db.from("messages").insert({
@@ -100,14 +105,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       user_id: userId, category: "crisis", action: "support",
       detail: { surface: "chat", source: verdict.source, message_id: saved?.id ?? null },
     });
-    const enc = new TextEncoder();
     const body = new ReadableStream({
       start(controller) {
-        controller.enqueue(enc.encode(`data: ${JSON.stringify({ t: "meta", remaining: remainingNow, personaName: persona.name })}\n\n`));
+        controller.enqueue(sse({ t: "meta", remaining: remainingNow, personaName: persona.name }));
         for (const chunk of CRISIS_REPLY.match(/.{1,60}/g) ?? []) {
-          controller.enqueue(enc.encode(`data: ${JSON.stringify({ t: "delta", text: chunk })}\n\n`));
+          controller.enqueue(sse({ t: "delta", text: chunk }));
         }
-        controller.enqueue(enc.encode(`data: ${JSON.stringify({ t: "done", messageId: saved?.id, remaining: remainingNow })}\n\n`));
+        controller.enqueue(sse({ t: "done", messageId: saved?.id, remaining: remainingNow }));
         controller.close();
       },
     });
@@ -146,49 +150,66 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }));
 
   const modelKey = pickModel({ premium: unlimited, personaOverride: persona.model_override });
-  const encoder = new TextEncoder();
-  const sse = (obj: unknown) => encoder.encode(`data: ${JSON.stringify(obj)}\n\n`);
+
+  // Generate in full, then deliver as a few short "texts" with human pauses.
+  const reply = await generateReply({ modelKey, system, messages: chat, sessionId: conversationId });
 
   const stream = new ReadableStream({
     async start(controller) {
       controller.enqueue(sse({ t: "meta", remaining, personaName: persona.name }));
-      let full = "";
-      type Usage = { inputTokens: number; outputTokens: number; cachedInputTokens: number };
-      const capture: { usage: Usage | null; error: string | null } = { usage: null, error: null };
+
+      if (!reply.text.trim() || reply.error) {
+        console.error("[chat] empty completion:", reply.error);
+        const hint = reply.error?.includes("Model access is disabled")
+          ? "This model isn't enabled for the workspace yet. Enable it in the OpenCode Console, then try again."
+          : "She had to step away — try again in a moment.";
+        controller.enqueue(sse({ t: "error", message: hint }));
+        controller.enqueue(sse({ t: "done", messageId: null, remaining }));
+        controller.close();
+        return;
+      }
+
+      const parts = splitText(reply.text);
+      let lastId: string | null = null;
       try {
-        for await (const delta of streamReply({
-          modelKey, system, messages: chat, sessionId: conversationId,
-          onUsage: (u) => { capture.usage = u; },
-          onError: (m) => { capture.error = m; },
-        })) {
-          full += delta;
-          controller.enqueue(sse({ t: "delta", text: delta }));
+        for (let i = 0; i < parts.length; i++) {
+          // human rhythm: pause before each text, longer before the first
+          await sleep(i === 0 ? 700 + Math.random() * 900 : 400 + Math.random() * 800);
+          controller.enqueue(sse({ t: "part", index: i }));
+
+          // type it out in small chunks
+          const words = parts[i].split(/(\s+)/);
+          let buf = "";
+          for (const w of words) {
+            buf += w;
+            if (buf.length >= 14) {
+              controller.enqueue(sse({ t: "delta", text: buf }));
+              buf = "";
+              await sleep(22 + Math.random() * 30);
+            }
+          }
+          if (buf) controller.enqueue(sse({ t: "delta", text: buf }));
+
+          const isLast = i === parts.length - 1;
+          const { data: saved } = await db.from("messages")
+            .insert({
+              conversation_id: conversationId, user_id: userId, client_uuid: crypto.randomUUID(),
+              role: "assistant", type: "text", text: parts[i],
+              model: MODELS[modelKey].id,
+              tokens_in: isLast ? (reply.usage?.inputTokens ?? null) : null,
+              tokens_out: isLast ? (reply.usage?.outputTokens ?? null) : null,
+              ai_cost_micros: isLast && reply.usage ? replyCostMicros(MODELS[modelKey], reply.usage) : null,
+            })
+            .select("id").single();
+          lastId = saved?.id ?? lastId;
         }
-        if (!full.trim()) {
-          console.error("[chat] empty completion:", capture.error);
-          const hint = capture.error?.includes("Model access is disabled")
-            ? "This model isn't enabled for the workspace yet. Enable it in the OpenCode Console, then try again."
-            : "She had to step away — try again in a moment.";
-          controller.enqueue(sse({ t: "error", message: hint }));
-          controller.enqueue(sse({ t: "done", messageId: null, remaining }));
-          return;
-        }
-        const { data: saved } = await db.from("messages")
-          .insert({
-            conversation_id: conversationId, user_id: userId, client_uuid: crypto.randomUUID(),
-            role: "assistant", type: "text", text: full,
-            model: MODELS[modelKey].id,
-            tokens_in: capture.usage?.inputTokens ?? null,
-            tokens_out: capture.usage?.outputTokens ?? null,
-            ai_cost_micros: capture.usage ? replyCostMicros(MODELS[modelKey], capture.usage) : null,
-          })
-          .select("id").single();
         await db.from("conversations").update({ last_message_at: new Date().toISOString() }).eq("id", conversationId);
-        controller.enqueue(sse({ t: "done", messageId: saved?.id, remaining }));
+        controller.enqueue(sse({ t: "done", messageId: lastId, remaining }));
         void maybeExtractMemories(db, {
           userId, conversationId, personaId: convo.persona_id as string, existing: memories,
         }).catch((e) => console.error("[memory] store failed:", (e as Error)?.message));
-      } catch {
+      } catch (err) {
+        console.error("[chat] delivery failed:", (err as Error)?.message);
         controller.enqueue(sse({ t: "error", message: "She had to step away — try again." }));
       } finally {
         controller.close();

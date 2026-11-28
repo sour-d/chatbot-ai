@@ -1,4 +1,5 @@
 feature,area,priority,original,clone,notes
+Human texting rhythm (burst replies + typing pauses),chat,must,yes,yes,Reply split into up to 3 short texts (||), typed out with 0.7-1.6s human pauses, persisted as separate messages; verified live
 Age gate (18+) and ToS acceptance,onboarding,must,yes,yes,web; birthdate stored + DB check + cookie
 Sign up with email or Google or Apple,onboarding,must,yes,partial,email OTP + Google on web; Apple + mobile in mobile slice
 Guided first-persona picker during onboarding,onboarding,must,yes,no,phase: after catalog fills
@@ -12,7 +13,7 @@ Short-term conversation context,chat,must,yes,yes,last 24 messages in prompt
 Long-term memory extraction and recall,chat,must,yes,yes,manual + auto-extraction verified (facts from transcript, deduped, capped 50); prod interval 4 (dev 1)
 Memory editor (view and edit and pin and delete),chat,must,yes,yes,web S09: add/edit/pin/delete + API, verified live
 Multi-conversation list (my chats),chat,must,yes,yes,web S10: previews, relative time, empty state
-"Real-person behavior: opinions, boundaries, no sycophancy, no default romance",persona-quality,must,yes,partial,prompt rules + eval harness; verified against generated catalog
+"Real-person behavior: opinions, boundaries, no sycophancy, no default romance",persona-quality,must,yes,yes,TEXTING_STYLE block appended to every persona (lowercase, <=12 words, no essays/greetings/summaries) + human refusals
 Free tier with daily message limit,monetization,must,yes,yes,atomic RPC 25/day + 402 paywall path
 Paywall with monthly and annual plans,monetization,must,yes,yes,S11 /upgrade + locked-teaser funnel (2 waiting messages, blurred, Unlock CTA); verified
 Payments via Stripe on web,monetization,must,yes,yes,test-mode checkout + portal + signed idempotent webhook + pull reconcile; verified end-to-end (INR presentment)
