@@ -6,12 +6,14 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "test": "vitest run --root packages/ai",
-    "typecheck": "turbo typecheck"
+    "typecheck": "turbo typecheck",
+    "e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^22",
     "turbo": "^2",
     "typescript": "^5",
-    "vitest": "^3",
-    "@types/node": "^22"
+    "vitest": "^3"
   }
 }

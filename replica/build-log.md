@@ -22,3 +22,4 @@ Harder than expected: streaming + persistence interleaving (assistant row persis
 | 2026-11-28 | Phase 5: compliance pass | done | AI disclosure labels + honest-if-asked prompts (SB 243 / EU AI Act); crisis protocol with real resources; under-18 hard stop; /legal pages; DSAR export + account deletion; auto-renew disclosure; prompts migrated |
 | 2026-11-28 | Phase 5: report/block | done | in-chat menu (report dialog with 5 reasons, block); blocked personas vanish from Discover (verified) and chat returns 403; reports + blocks tables with RLS; severe reasons also logged to moderation queue |
 | 2026-11-28 | Mobile parity | done | memory screen (add/pin/delete) + report/block actions via Alert menu; memory/report/block APIs now accept bearer tokens; mobile tsc clean |
+| 2026-11-28 | Phase 6: Playwright E2E | done | 7/7 green in 19.5s, no model calls (chat SSE mocked): auth guard, sign-in, search, streaming UI, memory CRUD, report, paywall |

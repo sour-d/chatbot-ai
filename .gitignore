@@ -26,3 +26,7 @@ coverage/
 
 # generated persona reference (SQL migration is the source of truth)
 replica/personas.json
+
+# e2e artifacts
+test-results/
+playwright-report/
