@@ -186,18 +186,19 @@ alter table moderation_events  enable row level security;
 alter table push_tokens        enable row level security;
 alter table webhook_events     enable row level security;  -- service role only, no policies
 
-create policy own_profile on profiles      for all using (id = auth.uid());
+create policy own_profile on profiles      for all using (id = auth.uid()) with check (id = auth.uid());
 create policy read_active_personas on personas for select using (is_active = true);
 create policy read_persona_media on persona_media for select using (true);
-create policy own_convs on conversations   for all using (user_id = auth.uid());
-create policy own_msgs on messages         for all using (user_id = auth.uid());
-create policy own_memories on memories     for all using (user_id = auth.uid());
+create policy own_convs on conversations   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy own_msgs on messages         for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy own_memories on memories     for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy own_subs on subscriptions    for select using (user_id = auth.uid());   -- writes via service role
 create policy own_entitlement on entitlements for select using (user_id = auth.uid());
 create policy own_usage on usage_counters  for select using (user_id = auth.uid());
-create policy own_media on generated_media for all using (user_id = auth.uid());
+create policy own_media on generated_media for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy own_mod_events on moderation_events for select using (user_id = auth.uid());
-create policy own_push on push_tokens      for all using (user_id = auth.uid());
+create policy insert_own_mod_events on moderation_events for insert with check (user_id = auth.uid());
+create policy own_push on push_tokens      for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 -- ----------------------------------------------------- atomic free limit --
 -- Returns rows left today after the increment; enforces the daily cap in one
@@ -213,6 +214,6 @@ create or replace function increment_usage(
     set msgs_sent  = u.msgs_sent + 1,
         voice_secs = u.voice_secs + excluded.voice_secs,
         images_gen = u.images_gen + excluded.images_gen
-  returning usage_counters.msgs_sent,
-            greatest(p_limit - usage_counters.msgs_sent, 0);
+  returning u.msgs_sent,
+            greatest(p_limit - u.msgs_sent, 0);
 $$;

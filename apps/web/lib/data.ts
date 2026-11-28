@@ -1,5 +1,5 @@
 import { FREE_DAILY_LIMIT, type Entitlement, type Me, type Persona, type Conversation, type Message } from "@repo/types";
-import { supabaseServer, supabaseAdmin } from "./supabase-server";
+import { supabaseServer } from "./supabase-server";
 
 function rowToPersona(r: Record<string, unknown>): Persona {
   return {
@@ -24,9 +24,9 @@ export async function getPersona(id: string): Promise<Persona | null> {
   return rowToPersona(data);
 }
 
-/** Get-or-create the one active conversation per (user, persona). */
+/** Get-or-create the one active conversation per (user, persona). RLS-scoped. */
 export async function getOrCreateConversation(userId: string, personaId: string): Promise<Conversation> {
-  const db = supabaseAdmin();
+  const db = await supabaseServer();
   const { data: existing } = await db
     .from("conversations").select("id, persona_id, last_message_at")
     .eq("user_id", userId).eq("persona_id", personaId).eq("archived", false).maybeSingle();
@@ -70,7 +70,7 @@ export async function getMemories(userId: string, personaId: string): Promise<st
 }
 
 export async function getMe(userId: string): Promise<Me> {
-  const db = supabaseAdmin();
+  const db = await supabaseServer();
   const [{ data: profile }, { data: ent }, { data: usage }] = await Promise.all([
     db.from("profiles").select("display_name, birthdate").eq("id", userId).maybeSingle(),
     db.from("entitlements").select("tier, source, expires_at").eq("id", userId).maybeSingle(),
@@ -87,10 +87,11 @@ export async function getMe(userId: string): Promise<Me> {
   };
 }
 
-/** Atomic daily-limit increment (schema.sql RPC). Returns -1 when premium (unlimited). */
+/** Atomic daily-limit increment (schema.sql RPC, security definer). Returns -1 when premium. */
 export async function consumeMessageAllowance(premium: boolean): Promise<number> {
   if (premium) return -1;
-  const { data, error } = await supabaseAdmin().rpc("increment_usage", { p_limit: FREE_DAILY_LIMIT });
+  const db = await supabaseServer();
+  const { data, error } = await db.rpc("increment_usage", { p_limit: FREE_DAILY_LIMIT });
   if (error) throw error;
   const row = (data as { msgs_today: number; remaining: number }[])[0] ?? { remaining: 0 };
   return row.remaining;

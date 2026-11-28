@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { supabaseAdmin, supabaseServer } from "@/lib/supabase-server";
+import { supabaseServer } from "@/lib/supabase-server";
 
 /** S01 age gate — stores an httpOnly confirmation + (when signed in) writes profile.birthdate. */
 export async function confirmAge(formData: FormData) {
@@ -19,7 +19,8 @@ export async function confirmAge(formData: FormData) {
   const supabase = await supabaseServer();
   const { data } = await supabase.auth.getUser();
   if (data.user) {
-    await supabaseAdmin().from("profiles").upsert({ id: data.user.id, birthdate }, { onConflict: "id" });
+    const db = await supabaseServer();
+    await db.from("profiles").upsert({ id: data.user.id, birthdate }, { onConflict: "id" });
   }
   revalidatePath("/", "layout");
   redirect(data.user ? "/discover" : "/auth/sign-in");

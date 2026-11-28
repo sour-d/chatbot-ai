@@ -68,7 +68,10 @@ export default function SignIn() {
         </form>
       ) : (
         <form onSubmit={verify} className="mt-6 space-y-4">
-          <p className="text-sm text-muted">Code sent to <strong>{email}</strong>.</p>
+          <p className="text-sm text-muted">
+            We sent a sign-in link to <strong>{email}</strong>. Open it on this device and you&apos;re in.
+            If your email shows a 6-digit code instead, paste it below.
+          </p>
           <div>
             <label htmlFor="code" className="block text-sm font-medium">6-digit code</label>
             <input

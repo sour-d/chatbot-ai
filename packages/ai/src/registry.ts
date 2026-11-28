@@ -1,10 +1,18 @@
 /**
- * Model registry — list prices verified Nov 2026 (replica/recon.md cost model).
- * Prices are USD per 1M tokens; cached = prompt-cache read rate.
- * Models change quarterly — this map is the single place they live.
+ * Model registry — the single place models and their list prices live.
+ * Prices are USD per 1M tokens; cached = cache-read rate.
+ * Verified Nov 2026: Anthropic docs + OpenCode Console pricing (opencode.ai/console/zen).
+ *
+ * Providers:
+ *  - "opencode": OpenCode Console gateway (OpenAI-compatible for all text models).
+ *    Works with an OpenCode Go subscription key from external apps.
+ *  - "anthropic": direct Anthropic API.
+ *  - "mock": no-key fallback so the slice stays demoable.
  */
+export type Provider = "opencode" | "anthropic" | "mock";
+
 export interface ModelSpec {
-  provider: "anthropic" | "mock";
+  provider: Provider;
   id: string;
   inPrice: number;
   outPrice: number;
@@ -14,6 +22,41 @@ export interface ModelSpec {
 }
 
 export const MODELS = {
+  // --- OpenCode Go (subscription) — Haiku 5.5 is included; cheapest per token
+  "oc-haiku": {
+    provider: "opencode",
+    id: "claude-haiku-5-5",
+    inPrice: 0.1,
+    outPrice: 0.5,
+    cachedPrice: 0.01,
+    premiumOnly: false,
+  },
+  // --- OpenCode Console pay-as-you-go (needs credits) — kept for later
+  "oc-gemini-flash": {
+    provider: "opencode",
+    id: "gemini-3.5-flash",
+    inPrice: 1.5,
+    outPrice: 9.0,
+    cachedPrice: 0.15,
+    premiumOnly: false,
+  },
+  "oc-gemini-lite": {
+    provider: "opencode",
+    id: "gemini-3.5-flash-lite",
+    inPrice: 0.3,
+    outPrice: 2.5,
+    cachedPrice: 0.03,
+    premiumOnly: false,
+  },
+  "oc-deepseek-flash": {
+    provider: "opencode",
+    id: "deepseek-v4.1-flash", // 60% off, limited time
+    inPrice: 0.12,
+    outPrice: 0.48,
+    cachedPrice: 0.0024,
+    premiumOnly: false,
+  },
+  // --- Anthropic direct
   haiku: {
     provider: "anthropic",
     id: "claude-haiku-5-5",
@@ -35,18 +78,38 @@ export const MODELS = {
 
 export type ModelKey = keyof typeof MODELS;
 
-/** Route by tier + per-persona override. Premium-only models never serve the free tier. */
+function hasOpenCode(): boolean {
+  return Boolean(process.env.OPENCODE_API_KEY);
+}
+function hasAnthropic(): boolean {
+  return Boolean(process.env.ANTHROPIC_API_KEY);
+}
+
+/** True when at least one real provider is configured. */
+export function hasRealProvider(): boolean {
+  return hasOpenCode() || hasAnthropic();
+}
+
+/**
+ * Route by tier + per-persona override, honouring which provider is configured.
+ * OpenCode (Go) wins when its key exists; Anthropic is the fallback; else mock.
+ * Premium-only models never serve the free tier.
+ */
 export function pickModel(opts: { premium: boolean; personaOverride?: string | null }): ModelKey {
   const o = opts.personaOverride;
   if (o && o in MODELS) {
     const spec = MODELS[o as ModelKey];
     if (!spec.premiumOnly || opts.premium) return o as ModelKey;
   }
-  return opts.premium ? "sonnet" : "haiku";
-}
-
-export function hasRealProvider(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  if (hasOpenCode()) {
+    // Default: Claude Haiku 5.5 (cheapest credible companion model, included in Go).
+    // Override per tier via OPENCODE_MODEL_FREE / OPENCODE_MODEL_PREMIUM.
+    const free = (process.env.OPENCODE_MODEL_FREE ?? "oc-haiku") as ModelKey;
+    const premium = (process.env.OPENCODE_MODEL_PREMIUM ?? "oc-haiku") as ModelKey;
+    return opts.premium ? premium : free;
+  }
+  if (hasAnthropic()) return opts.premium ? "sonnet" : "haiku";
+  return "mock";
 }
 
 /** System prompt: persona spec + memory + the non-negotiables. */

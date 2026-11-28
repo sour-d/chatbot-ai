@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { assembleSystemPrompt, streamReply, pickModel } from "@repo/ai";
-import { supabaseAdmin, supabaseServer } from "@/lib/supabase-server";
+import { assembleSystemPrompt, streamReply, pickModel, MODELS, replyCostMicros } from "@repo/ai";
+import { supabaseServer } from "@/lib/supabase-server";
 import { consumeMessageAllowance, getMe, getMemories } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { text, clientUuid } = (await req.json()) as { text: string; clientUuid: string };
   if (!text?.trim() || !clientUuid) return NextResponse.json({ error: "bad request" }, { status: 400 });
 
-  const db = supabaseAdmin();
+  const db = supabase;
   const { data: convo } = await db.from("conversations")
     .select("id, user_id, persona_id, personas(system_prompt, name, model_override)")
     .eq("id", conversationId).eq("user_id", userId).single();
@@ -63,13 +63,36 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     async start(controller) {
       controller.enqueue(sse({ t: "meta", remaining, personaName: persona.name }));
       let full = "";
+      type Usage = { inputTokens: number; outputTokens: number; cachedInputTokens: number };
+      const capture: { usage: Usage | null; error: string | null } = { usage: null, error: null };
       try {
-        for await (const delta of streamReply({ modelKey, system, messages: chat })) {
+        for await (const delta of streamReply({
+          modelKey, system, messages: chat, sessionId: conversationId,
+          onUsage: (u) => { capture.usage = u; },
+          onError: (m) => { capture.error = m; },
+        })) {
           full += delta;
           controller.enqueue(sse({ t: "delta", text: delta }));
         }
+        if (!full.trim()) {
+          // provider refused (e.g. model access disabled, billing) — surface it, save nothing
+          console.error("[chat] empty completion:", capture.error);
+          const hint = capture.error?.includes("Model access is disabled")
+            ? "This model isn't enabled for the workspace yet. Enable it in the OpenCode Console, then try again."
+            : "She had to step away — try again in a moment.";
+          controller.enqueue(sse({ t: "error", message: hint }));
+          controller.enqueue(sse({ t: "done", messageId: null, remaining }));
+          return;
+        }
         const { data: saved } = await db.from("messages")
-          .insert({ conversation_id: conversationId, user_id: userId, client_uuid: crypto.randomUUID(), role: "assistant", type: "text", text: full })
+          .insert({
+            conversation_id: conversationId, user_id: userId, client_uuid: crypto.randomUUID(),
+            role: "assistant", type: "text", text: full,
+            model: MODELS[modelKey].id,
+            tokens_in: capture.usage?.inputTokens ?? null,
+            tokens_out: capture.usage?.outputTokens ?? null,
+            ai_cost_micros: capture.usage ? replyCostMicros(MODELS[modelKey], capture.usage) : null,
+          })
           .select("id").single();
         await db.from("conversations").update({ last_message_at: new Date().toISOString() }).eq("id", conversationId);
         controller.enqueue(sse({ t: "done", messageId: saved?.id, remaining }));
