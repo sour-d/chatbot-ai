@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Chat",
+    "slug": "chat-app",
+    "scheme": "workbench",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": { "supportsTablet": false, "bundleIdentifier": "com.example.chat" },
+    "android": { "package": "com.example.chat" },
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": true }
+  }
+}

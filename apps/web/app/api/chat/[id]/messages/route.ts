@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { assembleSystemPrompt, streamReply, pickModel, MODELS, replyCostMicros, classifyMessage, CRISIS_REPLY } from "@repo/ai";
-import { supabaseServer } from "@/lib/supabase-server";
+import { getRequestAuth } from "@/lib/auth-request";
 import { consumeMessageAllowance, getMe, getMemories } from "@/lib/data";
 import { maybeExtractMemories } from "@/lib/extraction";
 
@@ -9,9 +9,7 @@ export const maxDuration = 60;
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id: conversationId } = await params;
-  const supabase = await supabaseServer();
-  const { data: auth } = await supabase.auth.getUser();
-  const user = auth.user;
+  const { client: supabase, user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
   const userId = user.id;
 

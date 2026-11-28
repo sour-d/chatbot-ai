@@ -1,4 +1,5 @@
 import { FREE_DAILY_LIMIT, type Entitlement, type Me, type Persona, type Conversation, type Message } from "@repo/types";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseServer } from "./supabase-server";
 
 function rowToPersona(r: Record<string, unknown>): Persona {
@@ -25,8 +26,12 @@ export async function getPersona(id: string): Promise<Persona | null> {
 }
 
 /** Get-or-create the one active conversation per (user, persona). RLS-scoped. */
-export async function getOrCreateConversation(userId: string, personaId: string): Promise<Conversation> {
-  const db = await supabaseServer();
+export async function getOrCreateConversation(
+  userId: string,
+  personaId: string,
+  client?: SupabaseClient,
+): Promise<Conversation> {
+  const db = client ?? (await supabaseServer());
   const { data: existing } = await db
     .from("conversations").select("id, persona_id, last_message_at")
     .eq("user_id", userId).eq("persona_id", personaId).eq("archived", false).maybeSingle();

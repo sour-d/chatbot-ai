@@ -46,3 +46,17 @@
 `test@local.dev` / `foobarbazz` — on /auth/sign-in click **"Use a password instead"**. A confirmed user with a profile and one Maya
 conversation, created for API/e2e testing. Password sign-in is not in the UI (OTP is the
 product flow); use the API or Supabase dashboard to exercise it.
+
+## Mobile (Expo)
+
+```bash
+pnpm install
+cp .env.example apps/mobile/.env   # fill EXPO_PUBLIC_* (API_URL = LAN IP on a real device)
+pnpm --filter @repo/mobile start   # scan the QR with Expo Go
+```
+
+Screens: sign-in (email/password) → Discover (live catalog + search) → chat with streaming replies.
+Tokens are shared with web via `apps/mobile/tailwind.config.js` (mirrors `replica/design/tokens.json`);
+keep it in sync when the palette changes. Native auth uses `Authorization: Bearer` — the API
+(`/api/conversations`, `/api/chat/...`) accepts both cookie and bearer sessions.
+Next mobile steps: memory screen, report/block sheet, push notifications, App Store/Play IAP.

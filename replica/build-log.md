@@ -19,4 +19,5 @@
 
 Harder than expected: streaming + persistence interleaving (assistant row persisted post-stream, optimistic placeholder replaced client-side); daily-limit enforcement as one atomic RPC.
 | 2026-11-28 | Phase 5: Stripe billing verified | done | test checkout → active subscription (price_1Ughg0…, renews 2026-12-28) → premium entitlement → UI + cap. Webhook never delivered (`stripe listen` off) — added pull-reconcile on success + `/api/stripe/reconcile`; fixed `getMe` entitlements lookup (`user_id`, not `id`) |
+| 2026-11-28 | Phase 5: compliance pass | done | AI disclosure labels + honest-if-asked prompts (SB 243 / EU AI Act); crisis protocol with real resources; under-18 hard stop; /legal pages; DSAR export + account deletion; auto-renew disclosure; prompts migrated |
 | 2026-11-28 | Phase 5: report/block | done | in-chat menu (report dialog with 5 reasons, block); blocked personas vanish from Discover (verified) and chat returns 403; reports + blocks tables with RLS; severe reasons also logged to moderation queue |
