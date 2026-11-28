@@ -10,7 +10,7 @@ Phase 5 — `/replica-backend`. Last updated 2026-11-28.
 - **Memory**: manual editor (S09) + **automatic extraction** after N replies (default 4; env `MEMORY_EXTRACT_EVERY`), dedupe against existing facts, cap 50/persona (pinned never pruned). Verified: facts auto-extracted from transcript and recalled in chat.
 - **AI cost accounting**: every assistant message stores model, tokens in/out, `ai_cost_micros` from provider usage.
 - **Error surfacing**: provider failures (billing, model access) return actionable SSE errors; empty completions are never persisted.
-- **Stripe (test-mode ready, awaiting the user's keys)**: `/upgrade` paywall (S11), Checkout + Billing Portal, webhook with signature verification + event-id idempotency → `subscriptions` + `entitlements`; `profiles.stripe_customer_id` added (migration `stripe_customer_id`). Entitlements are read at send-time; premium lifts the daily cap. Live verification needs: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY/ANNUAL`, `STRIPE_WEBHOOK_SECRET`, plus `SUPABASE_SERVICE_ROLE_KEY` for webhook writes.
+- **Stripe (test-mode, verified live)**: `/upgrade` paywall (S11), Checkout + Billing Portal, webhook (signature verify + event-id idempotency), **and pull-based reconciliation** (`/api/stripe/reconcile` + on the success redirect) so a missed webhook can never strand a paying user. Verified: test-mode checkout completed → `subscriptions` active (price, period end) → `entitlements` premium → UI + cap reflect it. Webhook delivery itself still needs `stripe listen` running with the matching `whsec_` (no events received yet — reconciliation covered it).
 
 ## Not yet (next in Phase 5)
 

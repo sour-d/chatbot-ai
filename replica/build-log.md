@@ -18,3 +18,4 @@
 | 2026-11-28 | Phase 5: auto memory extraction | done | after N replies (dev 1, prod 4): dedupe, cap 50, pinned safe; verified — auto-extracted "night shift at a hospital" + "learning piano" and recalled them |
 
 Harder than expected: streaming + persistence interleaving (assistant row persisted post-stream, optimistic placeholder replaced client-side); daily-limit enforcement as one atomic RPC.
+| 2026-11-28 | Phase 5: Stripe billing verified | done | test checkout → active subscription (price_1Ughg0…, renews 2026-12-28) → premium entitlement → UI + cap. Webhook never delivered (`stripe listen` off) — added pull-reconcile on success + `/api/stripe/reconcile`; fixed `getMe` entitlements lookup (`user_id`, not `id`) |

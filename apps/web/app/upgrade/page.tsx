@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
 import { Check } from "lucide-react";
 import { getMe } from "@/lib/data";
-import { supabaseServer } from "@/lib/supabase-server";
+import { supabaseServer, supabaseAdmin } from "@/lib/supabase-server";
 import { isStripeConfigured } from "@/lib/stripe";
+import { reconcileCustomer } from "@/lib/stripe-sync";
 import { UpgradeButtons } from "@/components/UpgradeButtons";
+import { RefreshStatus } from "@/components/RefreshStatus";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +21,18 @@ export default async function Upgrade({ searchParams }: { searchParams: Promise<
   const supabase = await supabaseServer();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/auth/sign-in");
-  const me = await getMe(auth.user.id);
+  let me = await getMe(auth.user.id);
+
+  // success redirect: pull the truth from Stripe in case the webhook is delayed/missed
+  if (status === "success" && me.entitlement.tier !== "premium" && isStripeConfigured()) {
+    const { data: profile } = await supabaseAdmin()
+      .from("profiles").select("stripe_customer_id").eq("id", auth.user.id).single();
+    const customerId = profile?.stripe_customer_id as string | null;
+    if (customerId) {
+      await reconcileCustomer(customerId).catch(() => null);
+      me = await getMe(auth.user.id);
+    }
+  }
   const premium = me.entitlement.tier === "premium";
 
   return (
@@ -54,6 +67,7 @@ export default async function Upgrade({ searchParams }: { searchParams: Promise<
           </p>
         )}
         <UpgradeButtons premium={premium} />
+        {status === "success" && !premium ? <RefreshStatus /> : null}
       </div>
 
       {premium && (

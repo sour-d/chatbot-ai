@@ -129,7 +129,7 @@ export async function getMe(userId: string): Promise<Me> {
   const db = await supabaseServer();
   const [{ data: profile }, { data: ent }, { data: usage }] = await Promise.all([
     db.from("profiles").select("display_name, birthdate").eq("id", userId).maybeSingle(),
-    db.from("entitlements").select("tier, source, expires_at").eq("id", userId).maybeSingle(),
+    db.from("entitlements").select("tier, source, expires_at").eq("user_id", userId).maybeSingle(),
     db.from("usage_counters").select("msgs_sent").eq("user_id", userId).eq("day", new Date().toISOString().slice(0, 10)).maybeSingle(),
   ]);
   const tier = (ent?.tier as Entitlement["tier"]) ?? "free";
