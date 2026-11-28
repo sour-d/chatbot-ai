@@ -1,0 +1,71 @@
+/* Design tokens — generated from replica/design/tokens.json (2026-11-28).
+   Components must use these roles (bg-surface, text-muted), never raw hex.
+   Accent is a PLACEHOLDER until replica-brand runs. */
+
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f6f5f4;
+  --color-surface-2: #eceae7;
+  --color-border: #e0ddd9;
+  --color-border-input: #8a8580;
+  --color-text: #1b1917;
+  --color-text-muted: #5c5651;
+  --color-accent: #6d28d9;      /* placeholder — replica-brand replaces */
+  --color-accent-soft: #efe9fc;
+  --color-on-accent: #ffffff;
+  --color-danger: #b42318;
+  --color-success: #116e3e;
+  --color-warning: #7a4a06;
+  --color-overlay: rgba(16, 12, 24, 0.55);
+
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-xs: 0.75rem;   --text-xs--line-height: 1rem;     --text-xs--font-weight: 500;
+  --text-sm: 0.875rem;  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;    --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;   --text-lg--line-height: 1.75rem;  --text-lg--font-weight: 600;
+  --text-xl: 1.75rem;   --text-xl--line-height: 2.125rem; --text-xl--font-weight: 700;
+  --text-display: 2.5rem; --text-display--line-height: 2.75rem; --text-display--font-weight: 700;
+
+  --spacing: 0.25rem;   /* 4px base: space-1..16 → 4,8,12,16,24,32,48,64 */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgba(28,20,36,.06), 0 1px 3px rgba(28,20,36,.10);
+  --shadow-bubble: 0 1px 2px rgba(28,20,36,.05);
+  --shadow-pop: 0 12px 32px rgba(28,20,36,.16);
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out-soft: cubic-bezier(.2,.8,.2,1);
+  --ease-spring: cubic-bezier(.3,1.2,.4,1);
+}
+
+/* Tailwind v4: makes bg-surface, text-muted, border-input, rounded-lg,
+   shadow-card etc. resolve to these roles. */
+@theme inline {
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-surface-2: var(--color-surface-2);
+  --color-border: var(--color-border);
+  --color-input: var(--color-border-input);
+  --color-text: var(--color-text);
+  --color-muted: var(--color-text-muted);
+  --color-accent: var(--color-accent);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-on-accent: var(--color-on-accent);
+  --color-danger: var(--color-danger);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --shadow-card: var(--shadow-card);
+  --shadow-bubble: var(--shadow-bubble);
+  --shadow-pop: var(--shadow-pop);
+}
