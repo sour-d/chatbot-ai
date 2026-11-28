@@ -20,7 +20,12 @@ export function ChatView({
   const [streaming, setStreaming] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [messages.length, streaming]);
+  useEffect(() => {
+    const el = endRef.current;
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "end" });
+  }, [messages.length, streaming]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
