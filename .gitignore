@@ -30,3 +30,6 @@ replica/personas.json
 # e2e artifacts
 test-results/
 playwright-report/
+
+# isolated e2e/prod build dir
+.next-*/
