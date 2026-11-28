@@ -13,10 +13,10 @@ Long-term memory extraction and recall,chat,must,yes,yes,manual + auto-extractio
 Memory editor (view and edit and pin and delete),chat,must,yes,yes,web S09: add/edit/pin/delete + API, verified live
 Multi-conversation list (my companions),chat,must,yes,yes,web S10: previews, relative time, empty state
 Free tier with daily message limit,monetization,must,yes,yes,atomic RPC 25/day + 402 paywall path
-Paywall with monthly and annual plans,monetization,must,yes,no,Phase 5
-Payments via Stripe on web,monetization,must,yes,no,Phase 5
-In-app purchases on App Store and Play,monetization,must,yes,no,Phase 5
-Premium tier: unlimited messaging,monetization,must,yes,yes,entitlements table checked at send time; no purchase UI yet
+Paywall with monthly and annual plans,monetization,must,yes,partial,S11 /upgrade live; checkout needs Stripe test keys
+Payments via Stripe on web,monetization,must,yes,partial,checkout + portal + signed idempotent webhook code-complete; awaiting user test keys
+In-app purchases on App Store and Play,monetization,must,yes,no,needs mobile + store accounts
+Premium tier: unlimited messaging,monetization,must,yes,yes,entitlements enforced at send-time; cap lifts when premium
 Push notifications for replies and daily openers,engagement,must,yes,no,Phase 5
 Content moderation and safety filters and report/block,safety,must,yes,partial,two-stage gate (keyword + Haiku classifier) verified 422 + logged; report/block UI + real review queue next
 Account deletion and data export,account,must,yes,no,Phase 5

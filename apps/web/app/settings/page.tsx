@@ -44,6 +44,12 @@ export default async function Settings() {
       <form action={signOut} className="mt-8">
         <Button variant="secondary" type="submit">Sign out</Button>
       </form>
+      <a
+        href="/upgrade"
+        className="mt-3 flex min-h-11 items-center justify-center rounded-md bg-accent font-semibold text-on-accent hover:opacity-90"
+      >
+        {me.entitlement.tier === "premium" ? "Manage subscription" : "Upgrade to Premium"}
+      </a>
       <p className="mt-8 text-xs text-muted">
         Subscription upgrades arrive with Phase 5 (Stripe on web, App Store / Play in-app purchase on mobile).
         Account deletion ships with it too — full GDPR cascade.

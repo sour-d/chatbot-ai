@@ -26,8 +26,23 @@
 7. Open http://localhost:3000 → age gate → sign in → Discover → pick Maya/Aria/Sana → chat.
    `/design` shows the primitives. Free tier: 25 messages/day, enforced atomically in Postgres.
 
+## Stripe test mode — 5 minutes to enable
+
+1. **Prices** (dashboard → Products, test mode): create "Companions Premium" with two recurring prices —
+   $9.99/month and $94.99/year. Copy both `price_...` ids.
+2. **Secret key**: dashboard → Developers → API keys → test secret (`sk_test_...`) → `STRIPE_SECRET_KEY`.
+3. **Webhook secret**: install the Stripe CLI, then
+   `stripe listen --forward-to localhost:3000/api/webhooks/stripe` → copy the `whsec_...` it prints →
+   `STRIPE_WEBHOOK_SECRET`. (Events the code handles: checkout.session.completed,
+   customer.subscription.created/updated/deleted, invoice.payment_failed — all signature-verified,
+   event-id deduped, retry-safe.)
+4. **Service role key**: the webhook writes with the service role (no user session).
+   Dashboard → Project Settings → API Keys → secret key → `SUPABASE_SERVICE_ROLE_KEY`.
+5. Restart the server, open `/upgrade`, pay with test card **4242 4242 4242 4242** (any future expiry/CVC).
+   Premium flips via webhook within seconds; the 25/day cap disappears.
+
 ## Test account (already seeded)
 
-`test@local.dev` / `test-password-123` — on /auth/sign-in click **"Use a password instead"**. A confirmed user with a profile and one Maya
+`test@local.dev` / `foobarbazz` — on /auth/sign-in click **"Use a password instead"**. A confirmed user with a profile and one Maya
 conversation, created for API/e2e testing. Password sign-in is not in the UI (OTP is the
 product flow); use the API or Supabase dashboard to exercise it.

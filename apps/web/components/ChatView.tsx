@@ -43,7 +43,10 @@ export function ChatView({
       });
       if (res.status === 402) {
         setMessages((m) => m.filter((x) => x.id !== placeholderId));
-        toast("You're out of free messages for today", { description: "Upgrade to keep talking." });
+        toast("You're out of free messages for today", {
+          description: "Upgrade to keep talking.",
+          action: { label: "Upgrade", onClick: () => { window.location.href = "/upgrade"; } },
+        });
         setRemaining(0);
         return;
       }

@@ -10,10 +10,11 @@ Phase 5 — `/replica-backend`. Last updated 2026-11-28.
 - **Memory**: manual editor (S09) + **automatic extraction** after N replies (default 4; env `MEMORY_EXTRACT_EVERY`), dedupe against existing facts, cap 50/persona (pinned never pruned). Verified: facts auto-extracted from transcript and recalled in chat.
 - **AI cost accounting**: every assistant message stores model, tokens in/out, `ai_cost_micros` from provider usage.
 - **Error surfacing**: provider failures (billing, model access) return actionable SSE errors; empty completions are never persisted.
+- **Stripe (test-mode ready, awaiting the user's keys)**: `/upgrade` paywall (S11), Checkout + Billing Portal, webhook with signature verification + event-id idempotency → `subscriptions` + `entitlements`; `profiles.stripe_customer_id` added (migration `stripe_customer_id`). Entitlements are read at send-time; premium lifts the daily cap. Live verification needs: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY/ANNUAL`, `STRIPE_WEBHOOK_SECRET`, plus `SUPABASE_SERVICE_ROLE_KEY` for webhook writes.
 
 ## Not yet (next in Phase 5)
 
-- [ ] **Stripe** (test mode): Checkout + Billing Portal + webhook (`checkout.session.completed`, `customer.subscription.*`, `invoice.payment_failed`) with signature verify + idempotency → `subscriptions` + `entitlements`.
+- [ ] **Stripe live verification** — user adds test keys; run `stripe listen` and complete a 4242 checkout; confirm entitlement flips and the cap lifts.
 - [ ] **Native IAP**: App Store JWS / Play RTDN validation (needs mobile + store accounts).
 - [ ] **Push**: Expo push tokens + daily openers (needs mobile scaffold).
 - [ ] **Memory extraction as a job** (now fire-and-forget in the request; move to Inngest for serverless safety).
