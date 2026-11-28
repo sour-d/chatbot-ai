@@ -1,0 +1,97 @@
+import { FREE_DAILY_LIMIT, type Entitlement, type Me, type Persona, type Conversation, type Message } from "@repo/types";
+import { supabaseServer, supabaseAdmin } from "./supabase-server";
+
+function rowToPersona(r: Record<string, unknown>): Persona {
+  return {
+    id: r.id as string, name: r.name as string, tagline: r.tagline as string, bio: r.bio as string,
+    vibeTags: (r.vibe_tags as string[]) ?? [], category: r.category as string,
+    avatarUrl: (r.avatar_url as string) ?? null, introMessage: r.intro_message as string,
+    modelOverride: (r.model_override as string) ?? null,
+  };
+}
+
+export async function listPersonas(): Promise<Persona[]> {
+  const sb = await supabaseServer();
+  const { data, error } = await sb.from("personas").select("*").eq("is_active", true).order("name");
+  if (error) throw error;
+  return (data ?? []).map(rowToPersona);
+}
+
+export async function getPersona(id: string): Promise<Persona | null> {
+  const sb = await supabaseServer();
+  const { data, error } = await sb.from("personas").select("*").eq("id", id).single();
+  if (error) return null;
+  return rowToPersona(data);
+}
+
+/** Get-or-create the one active conversation per (user, persona). */
+export async function getOrCreateConversation(userId: string, personaId: string): Promise<Conversation> {
+  const db = supabaseAdmin();
+  const { data: existing } = await db
+    .from("conversations").select("id, persona_id, last_message_at")
+    .eq("user_id", userId).eq("persona_id", personaId).eq("archived", false).maybeSingle();
+  if (existing) return { id: existing.id, personaId, lastMessageAt: existing.last_message_at };
+  const { data, error } = await db
+    .from("conversations").insert({ user_id: userId, persona_id: personaId }).select("id, last_message_at").single();
+  if (error) throw error;
+  return { id: data.id, personaId, lastMessageAt: data.last_message_at };
+}
+
+export async function listConversations(userId: string): Promise<(Conversation & { personaName: string })[]> {
+  const sb = await supabaseServer();
+  const { data, error } = await sb
+    .from("conversations").select("id, persona_id, last_message_at, personas(name)")
+    .eq("user_id", userId).eq("archived", false).order("last_message_at", { ascending: false, nullsFirst: false });
+  if (error) throw error;
+  return (data ?? []).map((r) => ({
+    id: r.id, personaId: r.persona_id, lastMessageAt: r.last_message_at,
+    personaName: (r.personas as unknown as { name: string } | null)?.name ?? "Companion",
+  }));
+}
+
+export async function listMessages(conversationId: string, userId: string): Promise<Message[]> {
+  const sb = await supabaseServer();
+  const { data, error } = await sb
+    .from("messages").select("id, conversation_id, role, type, text, created_at")
+    .eq("conversation_id", conversationId).eq("user_id", userId).order("created_at").limit(200);
+  if (error) throw error;
+  return (data ?? []).map((m) => ({
+    id: m.id, conversationId: m.conversation_id, role: m.role as Message["role"],
+    type: m.type as Message["type"], text: m.text, createdAt: m.created_at,
+  }));
+}
+
+export async function getMemories(userId: string, personaId: string): Promise<string[]> {
+  const sb = await supabaseServer();
+  const { data } = await sb
+    .from("memories").select("content").eq("user_id", userId).eq("persona_id", personaId)
+    .order("pinned", { ascending: false }).limit(30);
+  return (data ?? []).map((m) => m.content as string);
+}
+
+export async function getMe(userId: string): Promise<Me> {
+  const db = supabaseAdmin();
+  const [{ data: profile }, { data: ent }, { data: usage }] = await Promise.all([
+    db.from("profiles").select("display_name, birthdate").eq("id", userId).maybeSingle(),
+    db.from("entitlements").select("tier, source, expires_at").eq("id", userId).maybeSingle(),
+    db.from("usage_counters").select("msgs_sent").eq("user_id", userId).eq("day", new Date().toISOString().slice(0, 10)).maybeSingle(),
+  ]);
+  const tier = (ent?.tier as Entitlement["tier"]) ?? "free";
+  const sent = usage?.msgs_sent ?? 0;
+  return {
+    id: userId,
+    displayName: (profile?.display_name as string) ?? null,
+    adult: Boolean(profile?.birthdate),
+    entitlement: { tier, source: (ent?.source as Entitlement["source"]) ?? null, expiresAt: (ent?.expires_at as string) ?? null },
+    usage: { msgsSent: sent, remaining: tier === "premium" ? null : Math.max(FREE_DAILY_LIMIT - sent, 0) },
+  };
+}
+
+/** Atomic daily-limit increment (schema.sql RPC). Returns -1 when premium (unlimited). */
+export async function consumeMessageAllowance(premium: boolean): Promise<number> {
+  if (premium) return -1;
+  const { data, error } = await supabaseAdmin().rpc("increment_usage", { p_limit: FREE_DAILY_LIMIT });
+  if (error) throw error;
+  const row = (data as { msgs_today: number; remaining: number }[])[0] ?? { remaining: 0 };
+  return row.remaining;
+}

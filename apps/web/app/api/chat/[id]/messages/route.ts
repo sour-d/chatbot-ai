@@ -1,0 +1,85 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { assembleSystemPrompt, streamReply, pickModel } from "@repo/ai";
+import { supabaseAdmin, supabaseServer } from "@/lib/supabase-server";
+import { consumeMessageAllowance, getMe, getMemories } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+// rudimentary moderation stub — real classifier lands with Phase 5 (replica-backend)
+const BLOCKED = /\b(minor|underage|child|kid)\b.*\b(sex|nude|seduce)\b/i;
+
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id: conversationId } = await params;
+  const supabase = await supabaseServer();
+  const { data: auth } = await supabase.auth.getUser();
+  const user = auth.user;
+  if (!user) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
+  const userId = user.id;
+
+  const { text, clientUuid } = (await req.json()) as { text: string; clientUuid: string };
+  if (!text?.trim() || !clientUuid) return NextResponse.json({ error: "bad request" }, { status: 400 });
+
+  const db = supabaseAdmin();
+  const { data: convo } = await db.from("conversations")
+    .select("id, user_id, persona_id, personas(system_prompt, name, model_override)")
+    .eq("id", conversationId).eq("user_id", userId).single();
+  if (!convo) return NextResponse.json({ error: "not found" }, { status: 404 });
+
+  const persona = convo.personas as unknown as { system_prompt: string; name: string; model_override: string | null };
+
+  // moderation (in character refusal path comes in Phase 5 with the real classifier)
+  if (BLOCKED.test(text)) {
+    await db.from("moderation_events").insert({ user_id: userId, category: "prohibited", action: "filter", detail: { surface: "chat" } });
+    return NextResponse.json({ error: "filtered" }, { status: 422 });
+  }
+
+  // atomic daily limit — 402 sends the client to the paywall
+  const me = await getMe(userId);
+  const remaining = await consumeMessageAllowance(me.entitlement.tier === "premium");
+  if (remaining !== -1 && remaining <= 0) {
+    return NextResponse.json({ error: "limit_reached" }, { status: 402 });
+  }
+
+  // persist user message (clientUuid dedupes offline retries)
+  const { data: userMsg, error: insErr } = await db.from("messages")
+    .insert({ conversation_id: conversationId, user_id: userId, client_uuid: clientUuid, role: "user", type: "text", text })
+    .select("id, created_at").single();
+  if (insErr && insErr.code !== "23505") return NextResponse.json({ error: "insert failed" }, { status: 500 });
+
+  const memories = await getMemories(userId, convo.persona_id as string);
+  const system = assembleSystemPrompt(persona.system_prompt, memories);
+  const { data: history } = await db.from("messages")
+    .select("role, text").eq("conversation_id", conversationId).order("created_at").limit(24);
+  const chat = (history ?? [])
+    .filter((m) => m.role !== "system" && m.text)
+    .map((m) => ({ role: m.role as "user" | "assistant", content: m.text as string }));
+
+  const modelKey = pickModel({ premium: me.entitlement.tier === "premium", personaOverride: persona.model_override });
+  const encoder = new TextEncoder();
+  const sse = (obj: unknown) => encoder.encode(`data: ${JSON.stringify(obj)}\n\n`);
+
+  const stream = new ReadableStream({
+    async start(controller) {
+      controller.enqueue(sse({ t: "meta", remaining, personaName: persona.name }));
+      let full = "";
+      try {
+        for await (const delta of streamReply({ modelKey, system, messages: chat })) {
+          full += delta;
+          controller.enqueue(sse({ t: "delta", text: delta }));
+        }
+        const { data: saved } = await db.from("messages")
+          .insert({ conversation_id: conversationId, user_id: userId, client_uuid: crypto.randomUUID(), role: "assistant", type: "text", text: full })
+          .select("id").single();
+        await db.from("conversations").update({ last_message_at: new Date().toISOString() }).eq("id", conversationId);
+        controller.enqueue(sse({ t: "done", messageId: saved?.id, remaining }));
+      } catch {
+        controller.enqueue(sse({ t: "error", message: "She had to step away — try again." }));
+      } finally {
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, { headers: { "content-type": "text/event-stream", "cache-control": "no-cache" } });
+}

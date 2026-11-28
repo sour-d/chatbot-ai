@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* Design tokens — single source: replica/design/tokens.css */
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f6f5f4;
+  --color-surface-2: #eceae7;
+  --color-border: #e0ddd9;
+  --color-border-input: #8a8580;
+  --color-text: #1b1917;
+  --color-text-muted: #5c5651;
+  --color-accent: #6d28d9;
+  --color-accent-soft: #efe9fc;
+  --color-on-accent: #ffffff;
+  --color-danger: #b42318;
+  --color-success: #116e3e;
+  --color-warning: #7a4a06;
+  --color-overlay: rgba(16, 12, 24, 0.55);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out-soft: cubic-bezier(.2,.8,.2,1);
+}
+
+@theme inline {
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-surface-2: var(--color-surface-2);
+  --color-border: var(--color-border);
+  --color-input: var(--color-border-input);
+  --color-text: var(--color-text);
+  --color-muted: var(--color-text-muted);
+  --color-accent: var(--color-accent);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-on-accent: var(--color-on-accent);
+  --color-danger: var(--color-danger);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,49 @@
+import { getMe } from "@/lib/data";
+import { supabaseServer } from "@/lib/supabase-server";
+import { redirect } from "next/navigation";
+import { Button } from "@/components/ui";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+
+export const dynamic = "force-dynamic";
+
+export default async function Settings() {
+  const supabase = await supabaseServer();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) redirect("/auth/sign-in");
+  const me = await getMe(auth.user.id);
+
+  async function signOut() {
+    "use server";
+    const store = await cookies();
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      { cookies: { getAll: () => store.getAll(), setAll: (l) => l.forEach(({ name, value, options }) => store.set(name, value, options)) } },
+    );
+    await supabase.auth.signOut();
+    redirect("/auth/sign-in");
+  }
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 pb-24 pt-6">
+      <h1 className="text-lg font-semibold">Settings</h1>
+      <dl className="mt-6 space-y-3 text-sm">
+        <div className="flex items-center justify-between rounded-md bg-surface p-4">
+          <dt className="text-muted">Plan</dt>
+          <dd className="font-medium capitalize">{me.entitlement.tier}</dd>
+        </div>
+        <div className="flex items-center justify-between rounded-md bg-surface p-4">
+          <dt className="text-muted">Messages today</dt>
+          <dd className="font-medium">{me.usage.msgsSent}{me.usage.remaining === null ? " · unlimited" : ""}</dd>
+        </div>
+      </dl>
+      <form action={signOut} className="mt-8">
+        <Button variant="secondary" type="submit">Sign out</Button>
+      </form>
+      <p className="mt-8 text-xs text-muted">
+        Subscription upgrades arrive with Phase 5 (Stripe on web, App Store / Play in-app purchase on mobile).
+        Account deletion ships with it too — full GDPR cascade.
+      </p>
+    </main>
+  );
+}
