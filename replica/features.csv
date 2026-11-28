@@ -1,0 +1,45 @@
+feature,area,priority,original,clone,notes
+Age gate (18+) and ToS acceptance,onboarding,must,yes,no,store requirement and category legal norm
+Sign up with email or Google or Apple,onboarding,must,yes,no,
+Guided first-persona picker during onboarding,onboarding,must,yes,no,activation step shown by every category app
+Browse catalog of 100 official personas,discovery,must,yes,no,Character.AI-style catalog
+Search and filter personas by vibe and category,discovery,must,yes,no,
+Persona profile page with bio and intro message,discovery,must,yes,no,
+1-on-1 persistent chat with a persona,chat,must,yes,no,the core loop
+Distinct stable personality per persona (tone and attitude and vibe),chat,must,yes,no,100 persona specs; needs an eval harness
+Streaming replies with typing indicator,chat,must,yes,no,
+Short-term conversation context,chat,must,yes,no,
+Long-term memory extraction and recall,chat,must,yes,no,Replika-style memory; the category's biggest quality lever
+Memory editor (view and edit and pin and delete),chat,must,yes,no,paywall it: the standard upsell
+Multi-conversation list (my companions),chat,must,yes,no,
+Free tier with daily message limit,monetization,must,yes,no,c.ai unlimited-with-ads vs Chai 70-per-3h; daily limit is simpler
+Paywall with monthly and annual plans,monetization,must,yes,no,anchor $9.99/mo and $94.99/yr per category norms
+Payments via Stripe on web,monetization,must,yes,no,
+In-app purchases on App Store and Play,monetization,must,yes,no,required if premium unlocks in-app on mobile
+Premium tier: unlimited messaging,monetization,must,yes,no,
+Push notifications for replies and daily openers,engagement,must,yes,no,re-engagement is how this category retains
+Content moderation and safety filters and report/block,safety,must,yes,no,legally critical in this category after Oct 2026
+Account deletion and data export,account,must,yes,no,App Store requirement
+Web app (responsive) alongside mobile,platform,must,yes,no,scope decision: mobile + web together
+Model routing via internal gateway,cost,must,yes,no,switch models by config; prices move quarterly
+Persona voice notes (TTS),voice,should,yes,no,Gemini Flash-Lite TTS ~$0.009/min; ElevenLabs Flash for premium
+Voice input (speech to text),voice,should,yes,no,
+Persona selfies on request,media,should,yes,no,paywalled; quota'd; FLUX-klein-class or Nano Banana batch
+Per-persona photo gallery,media,should,yes,no,
+Regenerate or edit last message,chat,should,yes,no,standard in every chat app here
+Response-length and style controls (chat customization),chat,should,yes,no,c.ai+ chat customization feature
+Premium model for paying users (deep mode),monetization,should,yes,no,Sonnet/5.6-class on demand; watch the COGS
+Daily opener drip (she messages first),engagement,should,yes,no,strongest re-engagement mechanic in the category
+User-created custom personas,creation,could,yes,no,phase 2; brings moderation burden
+Realtime voice calls,voice,could,yes,no,phase 2; latency and cost are heavy
+Relationship or affinity progression,gamification,could,yes,no,Replika-style levels
+Gifts and charm economy,monetization,could,yes,no,c.ai Charms and Talkie Gems pattern
+Persona sticker packs,monetization,could,yes,no,
+Localization beyond English,i18n,could,yes,no,
+Ads on the free tier,monetization,could,yes,no,c.ai monetizes free users with ads
+Lifetime tier,monetization,could,yes,no,Replika is the only major app doing $299.99 lifetime
+Group chat with multiple personas,chat,could,yes,no,c.ai feature; low priority for companions
+Community marketplace of user characters,network,could,yes,skip,their network is not part of the product you can rebuild
+Competitors' actual characters and art and lore,content,could,yes,skip,their IP; we write an original 100-persona bible
+Licensed celebrity voices and likenesses,content,could,yes,skip,rights
+Explicit content tier outside store rules,content,could,yes,skip,incompatible with app-store distribution
