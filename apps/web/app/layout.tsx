@@ -6,8 +6,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Companions",
-  description: "A hundred someone's, one of them is yours.",
+  title: "Chat",
+  description: "Text real people. Real chemistry, real boundaries.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

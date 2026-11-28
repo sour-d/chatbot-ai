@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { assembleSystemPrompt, streamReply, pickModel, MODELS, replyCostMicros, classifyMessage } from "@repo/ai";
+import { assembleSystemPrompt, streamReply, pickModel, MODELS, replyCostMicros, classifyMessage, CRISIS_REPLY } from "@repo/ai";
 import { supabaseServer } from "@/lib/supabase-server";
 import { consumeMessageAllowance, getMe, getMemories } from "@/lib/data";
 import { maybeExtractMemories } from "@/lib/extraction";
@@ -26,14 +26,50 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const persona = convo.personas as unknown as { system_prompt: string; name: string; model_override: string | null };
 
-  // moderation gate — keyword fast-path + model classifier; blocked messages never charge quota
+  // moderation gate — crisis protocol, minor hard stop, or block.
   const verdict = await classifyMessage(text, conversationId);
-  if (!verdict.allowed) {
+  if (verdict.kind === "minor") {
+    await db.from("moderation_events").insert({
+      user_id: userId, category: "minor_disclosure", action: "filter",
+      detail: { surface: "chat", source: verdict.source },
+    });
+    return NextResponse.json(
+      { error: "minor", message: "This space is 18+ only. If you're under 18, please come back when you're older." },
+      { status: 422 },
+    );
+  }
+  if (verdict.kind === "block") {
     await db.from("moderation_events").insert({
       user_id: userId, category: verdict.category ?? "prohibited", action: "filter",
       detail: { surface: "chat", source: verdict.source },
     });
     return NextResponse.json({ error: "filtered", category: verdict.category }, { status: 422 });
+  }
+
+  // Crisis: answer with a fixed safety protocol (never model-generated), persist both sides.
+  if (verdict.kind === "crisis") {
+    const clientUuidCrisis = crypto.randomUUID();
+    await db.from("messages").insert({ conversation_id: conversationId, user_id: userId, client_uuid: clientUuid, role: "user", type: "text", text });
+    const { data: saved } = await db.from("messages").insert({
+      conversation_id: conversationId, user_id: userId, client_uuid: clientUuidCrisis,
+      role: "assistant", type: "text", text: CRISIS_REPLY, model: "safety-protocol",
+    }).select("id").single();
+    await db.from("moderation_events").insert({
+      user_id: userId, category: "crisis", action: "support",
+      detail: { surface: "chat", source: verdict.source, message_id: saved?.id ?? null },
+    });
+    const enc = new TextEncoder();
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(enc.encode(`data: ${JSON.stringify({ t: "meta", remaining, personaName: persona.name })}\n\n`));
+        for (const chunk of CRISIS_REPLY.match(/.{1,60}/g) ?? []) {
+          controller.enqueue(enc.encode(`data: ${JSON.stringify({ t: "delta", text: chunk })}\n\n`));
+        }
+        controller.enqueue(enc.encode(`data: ${JSON.stringify({ t: "done", messageId: saved?.id, remaining })}\n\n`));
+        controller.close();
+      },
+    });
+    return new Response(body, { headers: { "content-type": "text/event-stream", "cache-control": "no-cache" } });
   }
 
   // atomic daily limit — 402 sends the client to the paywall

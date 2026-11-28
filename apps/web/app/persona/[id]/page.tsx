@@ -34,6 +34,7 @@ export default async function PersonaPage({ params }: { params: Promise<{ id: st
         <div>
           <h1 className="text-lg font-semibold">{persona.name}</h1>
           <p className="text-sm text-muted">{persona.tagline}</p>
+          <p className="mt-1 text-xs text-muted">AI persona · 18+ · she isn&apos;t a real person</p>
         </div>
       </header>
 

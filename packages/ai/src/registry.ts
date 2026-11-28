@@ -106,7 +106,7 @@ export function assembleSystemPrompt(personaSpec: string, memories: string[]): s
     memories.length > 0
       ? `\nThings you remember about her (weave in naturally, never recite):\n${memories.map((m) => `- ${m}`).join("\n")}`
       : "";
-  return `${personaSpec}${memoryBlock}\nHard rules: stay in character; replies are short (1-3 sentences); no mentions of being an AI; keep everything kind, legal and 18+ safe; if pushed toward minors/non-consent/illegal content, decline briefly in character and redirect.`;
+  return `${personaSpec}${memoryBlock}\nHard rules: stay in character; replies are short (1-3 sentences); you are an AI character and never claim to be human — if asked directly, answer honestly in character without breaking the scene; keep everything kind, legal and safe; if pushed toward minors/non-consent/illegal content, decline briefly in character and redirect; if the user mentions self-harm or suicide, respond with care and point them to a real crisis line; if the user says they are under 18, tell them this space is 18+ only and stop.`;
 }
 
 /** Cost of one reply in micro-USD (1 micro = $0.000001). Uses provider usage, not estimates. */

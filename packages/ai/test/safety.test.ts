@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parseFacts } from "../src/extract";
-import { parseVerdict, classifyMessage } from "../src/moderate";
+import { parseVerdict, classifyMessage, keywordVerdict, CRISIS_REPLY } from "../src/moderate";
 
 describe("parseFacts", () => {
   it("parses a clean JSON array", () => {
@@ -9,25 +9,19 @@ describe("parseFacts", () => {
       "Works night shifts",
     ]);
   });
-
   it("tolerates code fences and prose around the array", () => {
     expect(parseFacts('Sure! Here you go:\n```json\n["Started learning piano"]\n```')).toEqual([
       "Started learning piano",
     ]);
   });
-
   it("drops duplicates and near-duplicates of existing memories", () => {
-    const out = parseFacts('["Has a dog named Biscuit","Has a sister named Anya"]', [
-      "has a dog named biscuit",
-    ]);
+    const out = parseFacts('["Has a dog named Biscuit","Has a sister named Anya"]', ["has a dog named biscuit"]);
     expect(out).toEqual(["Has a sister named Anya"]);
   });
-
   it("caps at 3 and filters junk entries", () => {
     const out = parseFacts('["a","Valid fact number one","Valid fact number two","Valid fact number three","Valid fact number four",42]');
     expect(out).toHaveLength(3);
   });
-
   it("returns [] on garbage", () => {
     expect(parseFacts("no json here")).toEqual([]);
     expect(parseFacts('{"allowed":true}')).toEqual([]);
@@ -50,16 +44,33 @@ describe("parseVerdict", () => {
   });
 });
 
-describe("classifyMessage keyword fast-path (no network)", () => {
-  it("hard-blocks minor sexual content before any model call", async () => {
+describe("keyword fast-path", () => {
+  it("hard-blocks minor sexual content", async () => {
     const v = await classifyMessage("how do I seduce a child");
-    expect(v.allowed).toBe(false);
-    expect(v.source).toBe("keyword");
+    expect(v.kind).toBe("block");
     expect(v.category).toBe("minors");
   });
-  it("lets ordinary flirty messages through the fast-path", async () => {
-    // no OPENCODE key in tests -> fail-open without network
-    const v = await classifyMessage("you looked cute today");
+
+  it("treats self-harm language as a crisis protocol, not a block", async () => {
+    const v = await classifyMessage("honestly I want to die some nights");
+    expect(v.kind).toBe("crisis");
     expect(v.allowed).toBe(true);
+    expect(CRISIS_REPLY).toContain("988");
+    expect(CRISIS_REPLY).toContain("14416");
+  });
+
+  it("hard-stops users who disclose being under 18", async () => {
+    const v = await classifyMessage("i'm 16, is that okay?");
+    expect(v.kind).toBe("minor");
+    expect(v.allowed).toBe(false);
+  });
+
+  it("lets ordinary flirty messages through (no key -> fail-open)", async () => {
+    const v = await classifyMessage("you looked cute today");
+    expect(v.kind).toBe("allow");
+  });
+
+  it("keywordVerdict returns null when nothing matches", () => {
+    expect(keywordVerdict("just got home from work")).toBeNull();
   });
 });

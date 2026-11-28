@@ -51,8 +51,11 @@ export function ChatView({
         return;
       }
       if (res.status === 422) {
+        const body = (await res.json().catch(() => ({}))) as { message?: string };
         setMessages((m) => m.filter((x) => x.id !== placeholderId));
-        toast("She can't go there", { description: "That crossed a line. Try another direction." });
+        toast(body.message ?? "She can't go there", {
+          description: body.message ? undefined : "That crossed a line. Try another direction.",
+        });
         return;
       }
       if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
@@ -92,8 +95,11 @@ export function ChatView({
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex items-center gap-3 border-b border-border bg-bg px-4 py-3">
-        <a href="/companions" className="rounded-md p-1 outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label="Back to companions">←</a>
-        <p className="text-base font-semibold">{personaName}</p>
+        <a href="/chats" className="rounded-md p-1 outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label="Back to chats">←</a>
+        <p className="text-base font-semibold">
+          {personaName}
+          <span className="ml-2 rounded-pill bg-surface-2 px-1.5 py-0.5 align-middle text-[10px] font-medium text-muted">AI</span>
+        </p>
         <a
           href={`/chat/${conversationId}/memory`}
           aria-label={`What ${personaName} remembers`}

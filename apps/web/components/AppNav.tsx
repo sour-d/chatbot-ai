@@ -6,7 +6,7 @@ import { Compass, MessageCircle, Settings } from "lucide-react";
 
 const TABS = [
   { href: "/discover", label: "Discover", icon: Compass },
-  { href: "/companions", label: "Companions", icon: MessageCircle },
+  { href: "/chats", label: "Chats", icon: MessageCircle },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

@@ -45,7 +45,7 @@ export async function listConversations(userId: string): Promise<(Conversation &
   if (error) throw error;
   return (data ?? []).map((r) => ({
     id: r.id, personaId: r.persona_id, lastMessageAt: r.last_message_at,
-    personaName: (r.personas as unknown as { name: string } | null)?.name ?? "Companion",
+    personaName: (r.personas as unknown as { name: string } | null)?.name ?? "Someone",
   }));
 }
 
@@ -118,7 +118,7 @@ export async function listCompanions(userId: string): Promise<CompanionRow[]> {
   return convs.map((c) => ({
     id: c.id,
     personaId: c.persona_id,
-    personaName: (c.personas as unknown as { name: string; avatar_url: string | null } | null)?.name ?? "Companion",
+    personaName: (c.personas as unknown as { name: string; avatar_url: string | null } | null)?.name ?? "Someone",
     avatarUrl: (c.personas as unknown as { name: string; avatar_url: string | null } | null)?.avatar_url ?? null,
     lastMessageAt: c.last_message_at,
     preview: preview.get(c.id) ?? null,

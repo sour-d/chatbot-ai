@@ -72,10 +72,12 @@ describe("replyCostMicros", () => {
 });
 
 describe("assembleSystemPrompt", () => {
-  it("includes the persona spec verbatim", () => {
+  it("includes the persona spec verbatim and the compliance rules", () => {
     const out = assembleSystemPrompt("You are Maya, a bookshop barista.", []);
     expect(out).toContain("bookshop barista");
-    expect(out).toContain("18+ safe");
+    expect(out).toContain("never claim to be human");   // AI disclosure (SB 243 / EU AI Act)
+    expect(out).toContain("under 18");                  // minor hard-stop instruction
+    expect(out).toContain("crisis line");               // self-harm protocol
   });
   it("lists memories when present", () => {
     const out = assembleSystemPrompt("You are Maya.", ["has a dog named Biscuit", "works night shifts"]);

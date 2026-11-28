@@ -11,7 +11,8 @@ Streaming replies with typing indicator,chat,must,yes,yes,SSE + optimistic bubbl
 Short-term conversation context,chat,must,yes,yes,last 24 messages in prompt
 Long-term memory extraction and recall,chat,must,yes,yes,manual + auto-extraction verified (facts from transcript, deduped, capped 50); prod interval 4 (dev 1)
 Memory editor (view and edit and pin and delete),chat,must,yes,yes,web S09: add/edit/pin/delete + API, verified live
-Multi-conversation list (my companions),chat,must,yes,yes,web S10: previews, relative time, empty state
+Multi-conversation list (my chats),chat,must,yes,yes,web S10: previews, relative time, empty state
+Real-person behavior: opinions, boundaries, no sycophancy, no default romance,persona-quality,must,yes,partial,prompt rules + eval harness; verified against generated catalog
 Free tier with daily message limit,monetization,must,yes,yes,atomic RPC 25/day + 402 paywall path
 Paywall with monthly and annual plans,monetization,must,yes,yes,S11 /upgrade live; verified checkout -> premium
 Payments via Stripe on web,monetization,must,yes,yes,test-mode checkout + portal + signed idempotent webhook + pull reconcile; verified end-to-end (INR presentment)

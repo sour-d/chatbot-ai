@@ -14,7 +14,7 @@ Phase 5 — `/replica-backend`. Last updated 2026-11-28.
 
 ## Not yet (next in Phase 5)
 
-- [ ] **Stripe live verification** — user adds test keys; run `stripe listen` and complete a 4242 checkout; confirm entitlement flips and the cap lifts.
+- [ ] **Stripe webhook delivery** — run `stripe listen` with the matching `whsec_`; events currently reconciled by pull, not pushed. Add a daily reconcile job.
 - [ ] **Native IAP**: App Store JWS / Play RTDN validation (needs mobile + store accounts).
 - [ ] **Push**: Expo push tokens + daily openers (needs mobile scaffold).
 - [ ] **Memory extraction as a job** (now fire-and-forget in the request; move to Inngest for serverless safety).

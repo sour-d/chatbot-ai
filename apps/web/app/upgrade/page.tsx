@@ -40,8 +40,8 @@ export default async function Upgrade({ searchParams }: { searchParams: Promise<
       <a href="/discover" className="rounded p-1 text-sm text-muted outline-none focus-visible:ring-2 focus-visible:ring-accent">← Back</a>
 
       <header className="mt-6">
-        <h1 className="text-xl font-bold">Go further with her</h1>
-        <p className="mt-2 text-sm text-muted">One plan, every companion, no limits on the conversations that matter.</p>
+        <h1 className="text-xl font-bold">Keep the conversation going</h1>
+        <p className="mt-2 text-sm text-muted">One plan, every conversation — no daily limits.</p>
       </header>
 
       {status === "success" && (

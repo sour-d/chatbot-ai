@@ -3,6 +3,7 @@ import { supabaseServer } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui";
 import { AppNav } from "@/components/AppNav";
+import { AccountActions } from "@/components/AccountActions";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -50,9 +51,12 @@ export default async function Settings() {
       >
         {me.entitlement.tier === "premium" ? "Manage subscription" : "Upgrade to Premium"}
       </a>
+
+      <AccountActions />
+
       <p className="mt-8 text-xs text-muted">
-        Subscription upgrades arrive with Phase 5 (Stripe on web, App Store / Play in-app purchase on mobile).
-        Account deletion ships with it too — full GDPR cascade.
+        <a href="/legal/privacy" className="underline-offset-2 hover:underline">Privacy</a> ·{" "}
+        <a href="/legal/terms" className="underline-offset-2 hover:underline">Terms</a> · AI personas · 18+
       </p>
     </main>
   );

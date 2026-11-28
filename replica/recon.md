@@ -1,8 +1,8 @@
-# Recon map: AI-companion chat app ("100 personas") (Mobile + Web)
+# Recon map: AI persona chat ("real people, real chemistry") (Mobile + Web)
 
-Scope: Hybrid clone — Character.AI's persona-catalog model × Replika's memory depth, MVP includes text chat, voice messages and persona photos. Subscription-based, global D2C.
-For: The user's own business — a companion-chat product where every "person" is an AI persona (launch catalog: 100 female personas with distinct tone, attitude, vibe).
-Date: 2026-11-28
+Scope: Original personas that text like real people — catalog browse, 1-on-1 chat, memory, voice notes, persona photos. Romance is possible when the user leads, but personas are never default-flirty, never sycophantic. Subscription, global D2C. 18+ only (mandatory: romance-capable chat + store rules).
+For: The user's own business — not a "companion app"; the position is "text real people", not parasocial fantasy.
+Date: 2026-11-28 (repositioned from companion framing)
 
 Clean-room note: this recon studies what competitor apps **do** (features, flows, screen patterns) from public sources only. It does not take their code, characters, art, copy or user base.
 
@@ -23,7 +23,15 @@ No screenshots captured (no browser tool connected this session); `replica/scree
 
 ## Core loop
 
-Pick a persona from a catalog of 100, chat with her 1-on-1 — she remembers you, replies in her own voice, sends voice notes and selfies — and hit a free limit that a subscription removes.
+Pick a person from a catalog of 100, text them 1-on-1 — they remember you, have their own opinions and moods, send voice notes and photos — and hit a free limit that a subscription removes. Romance can develop if the user leads; the persona never performs a fantasy by default.
+
+## Persona bible rules (non-negotiable)
+
+- Each persona is a **real person**: specific job, age, city, opinions, verbal habits, a life outside the chat.
+- **No sycophancy.** She can disagree, be busy, change the subject, or decline. She is not a service.
+- **Romance, not servitude.** Flirting exists and chemistry can build; she never fawns, never calls the user "master/honey" unprompted, never offers explicit content.
+- **No "companion" language** in names, taglines, bios or UI. She is a person you're texting, not a product feature.
+- Boundaries are part of the character (and are enforced by moderation, not just the prompt).
 
 ## Screens
 
@@ -153,6 +161,8 @@ See `features.csv`. Must: 20, should: 8, could: 8, skip: 4.
 
 ## Out of scope (cannot or should not be cloned)
 
+- **Companion-app framing and mechanics** — "your AI girlfriend", relationship points, subservience, fantasy-first design. We are explicitly not that product.
+- **Romance without an age gate** — 18+ is mandatory for a romance-capable chat product (store rules + law). Not negotiable.
 - **Competitors' actual characters, art, lore and copy** — their IP. Our 100 personas need an original persona bible (names, backstories, voices, visual style). This is content production, not cloning, and it is a real workstream.
 - **The community network** — Character.AI's user-created character ecosystem, follower counts, leaderboards. That is their network, not a feature.
 - **Licensed celebrity voices and likenesses** — rights, not technology.

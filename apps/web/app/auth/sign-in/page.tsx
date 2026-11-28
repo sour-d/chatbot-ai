@@ -53,7 +53,7 @@ export default function SignIn() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
       <h1 className="text-lg font-semibold">Welcome in</h1>
-      <p className="mt-2 text-sm text-muted">One account, a hundred someone&apos;s.</p>
+      <p className="mt-2 text-sm text-muted">One account, a hundred someone&apos;s. Adults only (18+), AI personas.</p>
 
       {mode === "password" ? (
         <form onSubmit={signInWithPassword} className="mt-6 space-y-4">

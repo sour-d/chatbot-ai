@@ -11,7 +11,10 @@ export function PersonaCard({ persona, href }: { persona: Persona; href: string 
       <div className="flex items-center gap-3">
         <Avatar name={persona.name} url={persona.avatarUrl} size={48} />
         <div className="min-w-0">
-          <p className="truncate text-base font-semibold">{persona.name}</p>
+          <p className="truncate text-base font-semibold">
+            {persona.name}
+            <span className="ml-2 rounded-pill bg-surface-2 px-1.5 py-0.5 align-middle text-[10px] font-medium text-muted">AI</span>
+          </p>
           <p className="truncate text-sm text-muted">{persona.tagline}</p>
         </div>
       </div>

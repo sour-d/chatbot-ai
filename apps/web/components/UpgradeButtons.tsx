@@ -55,6 +55,11 @@ export function UpgradeButtons({ premium }: { premium: boolean }) {
         {busy === "monthly" ? "Opening…" : "Monthly — $9.99"}
       </button>
       <p className="text-xs text-muted">Cancel anytime in one click. Test mode — no real charges.</p>
+      <p className="text-xs text-muted">
+        Paid plans renew automatically until cancelled; cancel in Settings → Manage subscription. Prices in USD, taxes
+        may apply. <a href="/legal/terms" className="underline-offset-2 hover:underline">Terms</a> ·{" "}
+        <a href="/legal/privacy" className="underline-offset-2 hover:underline">Privacy</a>. Personas are AI, not
+        real people.</p>
     </div>
   );
 }
