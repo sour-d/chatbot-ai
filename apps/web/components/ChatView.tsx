@@ -47,6 +47,11 @@ export function ChatView({
         setRemaining(0);
         return;
       }
+      if (res.status === 422) {
+        setMessages((m) => m.filter((x) => x.id !== placeholderId));
+        toast("She can't go there", { description: "That crossed a line. Try another direction." });
+        return;
+      }
       if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
       const reader = res.body.getReader();

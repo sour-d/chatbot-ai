@@ -1,7 +1,7 @@
 import { streamText } from "ai";
 import { createAnthropic } from "@ai-sdk/anthropic";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { MODELS, pickModel, hasRealProvider, type ModelKey } from "./registry";
+import { hasAnthropic, hasOpenCode, hasRealProvider, opencodeClient } from "./client";
+import { MODELS, type ModelKey } from "./registry";
 
 export interface StreamArgs {
   modelKey: ModelKey;
@@ -15,7 +15,7 @@ export interface StreamArgs {
 
 /**
  * Streams assistant reply text through the configured provider.
- * OpenCode Console = OpenAI-compatible gateway (OpenCode Go keys work here).
+ * OpenCode Gateway = OpenAI-compatible (Go keys work here).
  * Anthropic direct is the fallback; a scripted mock keeps the slice demoable
  * when no key is configured (clearly labelled in the stream).
  */
@@ -35,7 +35,7 @@ export function streamReply(args: StreamArgs): AsyncIterable<string> {
     maxOutputTokens: 300, // companion replies are short by design
     temperature: 0.9,
     onError: ({ error }) => {
-      const e = error as { message?: string; responseBody?: string; cause?: unknown };
+      const e = error as { message?: string; responseBody?: string };
       args.onError?.(e?.responseBody ?? e?.message ?? String(error));
     },
     onFinish: (evt) => {
@@ -50,29 +50,10 @@ export function streamReply(args: StreamArgs): AsyncIterable<string> {
   return result.textStream;
 }
 
-/**
- * OpenCode Go / Console gateway (OpenAI-compatible).
- * Go requires `x-opencode-session` per conversation plus a client user agent.
- * Default base URL is the Go endpoint (subscription); Console pay-as-you-go is
- * https://opencode.ai/inference/openai/v1 — override with OPENCODE_BASE_URL.
- */
-function opencodeClient(sessionId?: string) {
-  return createOpenAICompatible({
-    name: "opencode",
-    baseURL: process.env.OPENCODE_BASE_URL ?? "https://opencode.ai/inference/go/openai/v1",
-    apiKey: process.env.OPENCODE_API_KEY,
-    headers: {
-      "user-agent": "companions-app/0.1",
-      ...(sessionId ? { "x-opencode-session": sessionId } : {}),
-    },
-  });
-}
-
 async function* mockStream(args: StreamArgs): AsyncIterable<string> {
   yield "[mock model — set OPENCODE_API_KEY (Go) or ANTHROPIC_API_KEY for real replies] ";
   const last = args.messages.at(-1)?.content ?? "";
   yield `You said: “${last.slice(0, 80)}”. I'm the placeholder persona until the key lands.`;
 }
 
-export { pickModel, MODELS, hasRealProvider };
 export type { ModelKey };

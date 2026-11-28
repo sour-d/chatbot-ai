@@ -9,7 +9,7 @@ Persona profile page with bio and intro message,discovery,must,yes,yes,web
 Distinct stable personality per persona (tone and attitude and vibe),chat,must,yes,partial,3 persona specs live; eval harness in Phase 5
 Streaming replies with typing indicator,chat,must,yes,yes,SSE + optimistic bubble; typing indicator = streaming bubble
 Short-term conversation context,chat,must,yes,yes,last 24 messages in prompt
-Long-term memory extraction and recall,chat,must,yes,partial,manual memories injected into prompt (verified: recalled "sister Anya"); auto-extraction job in Phase 5
+Long-term memory extraction and recall,chat,must,yes,yes,manual + auto-extraction verified (facts from transcript, deduped, capped 50); prod interval 4 (dev 1)
 Memory editor (view and edit and pin and delete),chat,must,yes,yes,web S09: add/edit/pin/delete + API, verified live
 Multi-conversation list (my companions),chat,must,yes,yes,web S10: previews, relative time, empty state
 Free tier with daily message limit,monetization,must,yes,yes,atomic RPC 25/day + 402 paywall path
@@ -18,7 +18,7 @@ Payments via Stripe on web,monetization,must,yes,no,Phase 5
 In-app purchases on App Store and Play,monetization,must,yes,no,Phase 5
 Premium tier: unlimited messaging,monetization,must,yes,yes,entitlements table checked at send time; no purchase UI yet
 Push notifications for replies and daily openers,engagement,must,yes,no,Phase 5
-Content moderation and safety filters and report/block,safety,must,yes,partial,keyword stub + moderation_events; real classifier Phase 5
+Content moderation and safety filters and report/block,safety,must,yes,partial,two-stage gate (keyword + Haiku classifier) verified 422 + logged; report/block UI + real review queue next
 Account deletion and data export,account,must,yes,no,Phase 5
 Web app (responsive) alongside mobile,platform,must,yes,partial,responsive web live; mobile app next
 Model routing via internal gateway,cost,must,yes,yes,@repo/ai registry + tier routing + cost micros logging

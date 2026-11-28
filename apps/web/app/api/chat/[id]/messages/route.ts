@@ -1,13 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { assembleSystemPrompt, streamReply, pickModel, MODELS, replyCostMicros } from "@repo/ai";
+import { assembleSystemPrompt, streamReply, pickModel, MODELS, replyCostMicros, classifyMessage } from "@repo/ai";
 import { supabaseServer } from "@/lib/supabase-server";
 import { consumeMessageAllowance, getMe, getMemories } from "@/lib/data";
+import { maybeExtractMemories } from "@/lib/extraction";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
-
-// rudimentary moderation stub — real classifier lands with Phase 5 (replica-backend)
-const BLOCKED = /\b(minor|underage|child|kid)\b.*\b(sex|nude|seduce)\b/i;
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id: conversationId } = await params;
@@ -28,10 +26,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const persona = convo.personas as unknown as { system_prompt: string; name: string; model_override: string | null };
 
-  // moderation (in character refusal path comes in Phase 5 with the real classifier)
-  if (BLOCKED.test(text)) {
-    await db.from("moderation_events").insert({ user_id: userId, category: "prohibited", action: "filter", detail: { surface: "chat" } });
-    return NextResponse.json({ error: "filtered" }, { status: 422 });
+  // moderation gate — keyword fast-path + model classifier; blocked messages never charge quota
+  const verdict = await classifyMessage(text, conversationId);
+  if (!verdict.allowed) {
+    await db.from("moderation_events").insert({
+      user_id: userId, category: verdict.category ?? "prohibited", action: "filter",
+      detail: { surface: "chat", source: verdict.source },
+    });
+    return NextResponse.json({ error: "filtered", category: verdict.category }, { status: 422 });
   }
 
   // atomic daily limit — 402 sends the client to the paywall
@@ -96,6 +98,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           .select("id").single();
         await db.from("conversations").update({ last_message_at: new Date().toISOString() }).eq("id", conversationId);
         controller.enqueue(sse({ t: "done", messageId: saved?.id, remaining }));
+        // fire-and-forget: durable memory extraction (every N replies, deduped, capped)
+        void maybeExtractMemories(db, {
+          userId, conversationId, personaId: convo.persona_id as string, existing: memories,
+        }).catch((e) => console.error("[memory] store failed:", (e as Error)?.message));
       } catch {
         controller.enqueue(sse({ t: "error", message: "She had to step away — try again." }));
       } finally {

@@ -1,16 +1,16 @@
+import { hasAnthropic, hasOpenCode } from "./client";
+
 /**
  * Model registry — the single place models and their list prices live.
  * Prices are USD per 1M tokens; cached = cache-read rate.
  * Verified Nov 2026: Anthropic docs + OpenCode Console pricing (opencode.ai/console/zen).
  *
  * Providers:
- *  - "opencode": OpenCode Console gateway (OpenAI-compatible for all text models).
- *    Works with an OpenCode Go subscription key from external apps.
+ *  - "opencode": OpenCode gateway (OpenAI-compatible; Go subscription or Console credits).
  *  - "anthropic": direct Anthropic API.
  *  - "mock": no-key fallback so the slice stays demoable.
  */
 export type Provider = "opencode" | "anthropic" | "mock";
-
 export interface ModelSpec {
   provider: Provider;
   id: string;
@@ -77,18 +77,6 @@ export const MODELS = {
 } as const satisfies Record<string, ModelSpec>;
 
 export type ModelKey = keyof typeof MODELS;
-
-function hasOpenCode(): boolean {
-  return Boolean(process.env.OPENCODE_API_KEY);
-}
-function hasAnthropic(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
-}
-
-/** True when at least one real provider is configured. */
-export function hasRealProvider(): boolean {
-  return hasOpenCode() || hasAnthropic();
-}
 
 /**
  * Route by tier + per-persona override, honouring which provider is configured.
