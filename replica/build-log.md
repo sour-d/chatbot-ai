@@ -12,5 +12,7 @@
 | 2026-11-28 | Settings stub | partial | sign-out works; plan mgmt + deletion in Phase 5 |
 | 2026-11-28 | AI gateway (`@repo/ai`) | done | model registry, tier routing, cost micros from provider usage, mock fallback without key |
 | 2026-11-28 | Live AI provider E2E | done | OpenCode Go → **Claude Haiku 5.5**, streamed in-character reply, session header wired, cost logged (448 in / 113 out = 101 µUSD). Go is dev-only (coding-agent ToS) — prod = Console credits or Anthropic direct |
+| 2026-11-28 | S10 companions list | done | previews, relative time, empty state, shared AppNav |
+| 2026-11-28 | S09 memory editor | done | add/edit/pin/delete via `/api/memories`; verified live recall — Maya referenced "sister Anya + puppy" from a manually added memory |
 
 Harder than expected: streaming + persistence interleaving (assistant row persisted post-stream, optimistic placeholder replaced client-side); daily-limit enforcement as one atomic RPC.

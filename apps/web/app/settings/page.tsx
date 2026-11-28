@@ -2,6 +2,7 @@ import { getMe } from "@/lib/data";
 import { supabaseServer } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui";
+import { AppNav } from "@/components/AppNav";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -26,7 +27,10 @@ export default async function Settings() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 pb-24 pt-6">
-      <h1 className="text-lg font-semibold">Settings</h1>
+      <header className="flex items-center justify-between">
+        <h1 className="text-lg font-semibold">Settings</h1>
+        <AppNav />
+      </header>
       <dl className="mt-6 space-y-3 text-sm">
         <div className="flex items-center justify-between rounded-md bg-surface p-4">
           <dt className="text-muted">Plan</dt>

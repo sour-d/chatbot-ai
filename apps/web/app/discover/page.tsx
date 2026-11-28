@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Search } from "lucide-react";
 import { PersonaCard } from "@/components/PersonaCard";
+import { AppNav } from "@/components/AppNav";
 import { Skeleton } from "@/components/ui";
 import { listPersonas, getMe } from "@/lib/data";
 import { supabaseServer } from "@/lib/supabase-server";
@@ -46,9 +47,7 @@ export default async function Discover({ searchParams }: { searchParams: Promise
     <main className="mx-auto max-w-5xl px-4 pb-24 pt-6">
       <header className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">Discover</h1>
-        <nav aria-label="Account" className="text-sm text-muted">
-          <a href="/settings" className="outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">Settings</a>
-        </nav>
+        <AppNav />
       </header>
 
       <form role="search" className="relative mt-4">

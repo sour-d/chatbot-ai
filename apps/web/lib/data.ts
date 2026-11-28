@@ -69,6 +69,62 @@ export async function getMemories(userId: string, personaId: string): Promise<st
   return (data ?? []).map((m) => m.content as string);
 }
 
+export interface MemoryRow {
+  id: string;
+  content: string;
+  pinned: boolean;
+  updatedAt: string;
+}
+
+export async function listMemoryRows(userId: string, personaId: string): Promise<MemoryRow[]> {
+  const sb = await supabaseServer();
+  const { data, error } = await sb
+    .from("memories").select("id, content, pinned, updated_at")
+    .eq("user_id", userId).eq("persona_id", personaId)
+    .order("pinned", { ascending: false }).order("updated_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((m) => ({ id: m.id, content: m.content, pinned: m.pinned, updatedAt: m.updated_at }));
+}
+
+export interface CompanionRow {
+  id: string;
+  personaId: string;
+  personaName: string;
+  avatarUrl: string | null;
+  lastMessageAt: string | null;
+  preview: string | null;
+}
+
+/** S10 data: conversations + the latest message preview, newest first. */
+export async function listCompanions(userId: string): Promise<CompanionRow[]> {
+  const sb = await supabaseServer();
+  const { data: convs, error } = await sb
+    .from("conversations").select("id, persona_id, last_message_at, personas(name, avatar_url)")
+    .eq("user_id", userId).eq("archived", false)
+    .order("last_message_at", { ascending: false, nullsFirst: false }).limit(100);
+  if (error) throw error;
+  if (!convs?.length) return [];
+
+  const ids = convs.map((c) => c.id);
+  const { data: msgs } = await sb
+    .from("messages").select("conversation_id, text, created_at")
+    .in("conversation_id", ids).order("created_at", { ascending: false }).limit(300);
+
+  const preview = new Map<string, string>();
+  for (const m of msgs ?? []) {
+    if (!preview.has(m.conversation_id) && m.text) preview.set(m.conversation_id, m.text);
+  }
+
+  return convs.map((c) => ({
+    id: c.id,
+    personaId: c.persona_id,
+    personaName: (c.personas as unknown as { name: string; avatar_url: string | null } | null)?.name ?? "Companion",
+    avatarUrl: (c.personas as unknown as { name: string; avatar_url: string | null } | null)?.avatar_url ?? null,
+    lastMessageAt: c.last_message_at,
+    preview: preview.get(c.id) ?? null,
+  }));
+}
+
 export async function getMe(userId: string): Promise<Me> {
   const db = await supabaseServer();
   const [{ data: profile }, { data: ent }, { data: usage }] = await Promise.all([

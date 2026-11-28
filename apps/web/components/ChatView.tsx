@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { Send } from "lucide-react";
+import { Send, Brain } from "lucide-react";
 import { toast } from "sonner";
 import type { Message } from "@repo/types";
 import { FREE_DAILY_LIMIT } from "@repo/types";
@@ -84,8 +84,15 @@ export function ChatView({
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex items-center gap-3 border-b border-border bg-bg px-4 py-3">
-        <a href="/discover" className="rounded-md p-1 outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label="Back to discover">←</a>
+        <a href="/companions" className="rounded-md p-1 outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label="Back to companions">←</a>
         <p className="text-base font-semibold">{personaName}</p>
+        <a
+          href={`/chat/${conversationId}/memory`}
+          aria-label={`What ${personaName} remembers`}
+          className="ml-auto flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <Brain size={15} aria-hidden /> Memory
+        </a>
         {!premium ? (
           <span className="ml-auto text-xs text-muted" aria-live="polite">
             {Math.max(remaining, 0)} of {FREE_DAILY_LIMIT} free today

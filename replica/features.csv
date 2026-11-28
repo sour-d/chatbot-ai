@@ -9,9 +9,9 @@ Persona profile page with bio and intro message,discovery,must,yes,yes,web
 Distinct stable personality per persona (tone and attitude and vibe),chat,must,yes,partial,3 persona specs live; eval harness in Phase 5
 Streaming replies with typing indicator,chat,must,yes,yes,SSE + optimistic bubble; typing indicator = streaming bubble
 Short-term conversation context,chat,must,yes,yes,last 24 messages in prompt
-Long-term memory extraction and recall,chat,must,yes,no,Phase 5 (extraction job + retrieval wired in gateway)
-Memory editor (view and edit and pin and delete),chat,must,yes,no,Phase 5
-Multi-conversation list (my companions),chat,must,yes,partial,listConversations exists; S10 screen next
+Long-term memory extraction and recall,chat,must,yes,partial,manual memories injected into prompt (verified: recalled "sister Anya"); auto-extraction job in Phase 5
+Memory editor (view and edit and pin and delete),chat,must,yes,yes,web S09: add/edit/pin/delete + API, verified live
+Multi-conversation list (my companions),chat,must,yes,yes,web S10: previews, relative time, empty state
 Free tier with daily message limit,monetization,must,yes,yes,atomic RPC 25/day + 402 paywall path
 Paywall with monthly and annual plans,monetization,must,yes,no,Phase 5
 Payments via Stripe on web,monetization,must,yes,no,Phase 5
