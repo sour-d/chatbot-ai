@@ -19,7 +19,24 @@ Date: 2026-11-28 · Stack gate: confirmed by user (default TS stack, native IAP 
 | hosting | Vercel (web + API routes) | zero-ops; Fly only if websocket needs outgrow it |
 | AI | provider-agnostic in-app gateway (`packages/ai`, Vercel AI SDK adapters) | models change quarterly — recon cost model; routing = config + `personas.model_override` |
 
-ADRs: 001 TS monorepo (one language mobile+web) · 002 Supabase bundle · 003 Drizzle · 004 in-app AI gateway, model-per-tier · 005 native IAP + Stripe with backend receipt validation · 006 Inngest · 007 persona prompts as data + eval harness · 008 monolith, no microservices.
+ADRs: 001 TS monorepo (one language mobile+web) · 002 Supabase bundle · 003 Drizzle · 004 in-app AI gateway, model-per-tier · 005 native IAP + Stripe with backend receipt validation · 006 Inngest · 007 persona prompts as data + eval harness · 008 monolith, no microservices · 009 UI + motion libraries (below).
+
+**UI & motion libraries (ADR-009, via `pick-ui-library`):**
+
+| concern | web | mobile (Expo) |
+| --- | --- | --- |
+| accessible primitives | base-ui | Zeego + native |
+| variants/styling | cva + clsx (Tailwind v4) | NativeWind v4 (same tokens.css) |
+| animation | motion (springs, layout, AnimatePresence) | Reanimated + Gesture Handler (Moti for declarative) |
+| sheets/drawers | Vaul | @gorhom/bottom-sheet |
+| toasts | Sonner | Zeego menu + Sonner-style toast |
+| lists | Virtuoso (chat history) | FlashList (inverted chat list) |
+| images | next/image | expo-image + blurhash (selfie placeholders) |
+| icons | Lucide (MIT, clean-room rule) | Lucide (lucide-react-native) |
+| feedback numbers | NumberFlow (limit meter, parity score) | Reanimated text |
+| state | zustand (client stores) | zustand |
+| haptics | — (web n/a) | expo-haptics on send/like moments |
+| theming | next-themes (dark mode later) | Appearance + NativeWind |
 
 ## Schema
 
