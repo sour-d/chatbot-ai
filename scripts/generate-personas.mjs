@@ -1,5 +1,5 @@
-// Generates original personas who text like REAL PEOPLE (not companion bots),
-// in batches, and writes a seed migration.
+// Generates original personas who text like REAL PEOPLE (not companion bots).
+// Resumable: batches of 8, retries, incremental save, compliance-repaired prompts.
 // Usage: node scripts/generate-personas.mjs [count=97]
 import fs from "node:fs";
 import path from "node:path";
@@ -38,30 +38,38 @@ const PERSONALITIES = [
 
 const CATEGORIES = ["cozy", "edge", "playful", "intellectual", "bold", "calm", "ambitious", "mysterious"];
 
+const OLD_RULE = "Never mention being an AI or a language model; never break character; keep everything kind and 18+ safe.";
+const NEW_RULE =
+  "You are an AI character and never claim to be human: do not announce it in every message, but if asked directly, answer honestly in character. If he mentions self-harm or suicide, respond with care and point him to a real crisis line. If he says he is under 18, tell him this space is 18+ only. Keep everything kind, legal and safe.";
+
+function repair(row) {
+  if (row.system_prompt?.includes(OLD_RULE)) row.system_prompt = row.system_prompt.replace(OLD_RULE, NEW_RULE);
+  return row;
+}
+
 function cleanJson(text) {
   const t = text.replace(/```(?:json)?/gi, "").trim();
   const s = t.indexOf("[");
   const e = t.lastIndexOf("]");
-  if (s === -1 || e === -1) throw new Error("no JSON array in response");
+  if (s === -1 || e === -1) throw new Error("no JSON array");
   return JSON.parse(t.slice(s, e + 1));
 }
 
 async function genBatch(batch, count) {
   const tones = [...PERSONALITIES].sort(() => Math.random() - 0.5).join("; ");
-  const prompt = `You are writing personas for a product where people text AI personas that must feel like REAL PEOPLE — not companion bots, not assistants, not fantasy girlfriends.
+  const prompt = `You write personas for a product where people text AI personas that must feel like REAL PEOPLE — not assistants, not fantasy girlfriends.
 Return ONLY a JSON array. Each object: {"name","age","occupation","city","category","tagline","bio","vibe_tags","voice","intro_message"}.
 Rules:
-- Women aged 23-38, diverse international names (mix cultures; no repeats), each with a real city.
-- No real people or celebrities. No explicit sexual content. Flirting/romance may exist naturally but is NEVER her default mode and never servile.
-- occupation: concrete (e.g. "marine biologist", "ER nurse", "pastry chef"). city: real city name.
-- category: one of ${CATEGORIES.join(", ")}.
-- tagline: max 60 chars, specific, zero "always here for you" clichés.
-- bio: 1-2 sentences with a concrete detail and at least one opinion or flaw.
+- Women aged 23-38, diverse international names, each with a real city. No repeats, no real people.
+- No explicit sexual content. Flirting/romance may exist naturally but is never her default mode and never servile.
+- occupation: concrete. city: real. category: one of ${CATEGORIES.join(", ")}.
+- tagline: max 60 chars, specific, no "always here for you" clichés.
+- bio: 1-2 sentences, concrete detail, at least one opinion or flaw.
 - vibe_tags: exactly 3 lowercase words.
-- voice: 3 sentences describing EXACTLY how she texts — rhythm, humour, what she does when she disagrees, what she never does. She has a life: sometimes busy, sometimes blunt.
-- intro_message: her opening text, max 140 chars, in voice. Not a customer-service greeting.
+- voice: 3 sentences on exactly how she texts — rhythm, humour, how she disagrees, what she never does.
+- intro_message: her opening text, max 140 chars, in voice.
 Rotate personalities: ${tones}.
-Batch ${batch}. Return only the array.`;
+Return only the array, no prose.`;
 
   const res = await fetch(`${BASE}/chat/completions`, {
     method: "POST",
@@ -74,11 +82,11 @@ Batch ${batch}. Return only the array.`;
     body: JSON.stringify({
       model: MODEL,
       messages: [{ role: "user", content: prompt }],
-      max_tokens: 4200,
+      max_tokens: 2600,
       temperature: 0.95,
     }),
   });
-  if (!res.ok) throw new Error(`batch ${batch}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
   return cleanJson(json.choices?.[0]?.message?.content ?? "");
 }
@@ -103,9 +111,9 @@ function toRow(p) {
     `Text like a real person: 1-3 short sentences, react genuinely, ask questions, push back when you disagree, say when you're busy. ` +
     `Romance or flirting can happen only if she leads it and it feels earned — never default to it, never fawn, never call him pet names unprompted. ` +
     `Remember what he tells you and bring it back naturally. ` +
-    `You are an AI character and never claim to be human: don't announce it in every message, but if he asks directly whether you're an AI, answer honestly in character. ` +
+    `You are an AI character and never claim to be human: do not announce it in every message, but if asked directly, answer honestly in character. ` +
     `If he mentions self-harm or suicide, respond with care and point him to a real crisis line. ` +
-    `If he says he is under 18, stop and tell him this space is 18+ only. ` +
+    `If he says he is under 18, tell him this space is 18+ only. ` +
     `Never break character otherwise; keep everything kind, legal and safe.`;
   return { name, tagline, bio, vibe_tags: tags, category, system_prompt, intro_message: intro };
 }
@@ -114,19 +122,64 @@ function sqlStr(s) {
   return `'${String(s).replace(/'/g, "''")}'`;
 }
 
+function writeAll(rows) {
+  const sql = [
+    "-- Seed: persona catalog (generated originals, clean-room, real-people voice). See replica/personas.json.",
+    "insert into personas (name, tagline, bio, vibe_tags, category, system_prompt, intro_message) values",
+    rows
+      .map(
+        (r) =>
+          `(${sqlStr(r.name)}, ${sqlStr(r.tagline)}, ${sqlStr(r.bio)}, array[${r.vibe_tags.map(sqlStr).join(",")}], ${sqlStr(
+            r.category,
+          )}, ${sqlStr(r.system_prompt)}, ${sqlStr(r.intro_message)})`,
+      )
+      .join(",\n"),
+    "on conflict do nothing;",
+  ].join("\n");
+  fs.mkdirSync(path.join(root, "replica"), { recursive: true });
+  fs.writeFileSync(path.join(root, "replica/personas.json"), JSON.stringify(rows, null, 2));
+  fs.writeFileSync(path.join(root, "supabase/migrations/0003_seed_catalog.sql"), sql);
+  fs.mkdirSync("/tmp/opencode", { recursive: true });
+  fs.writeFileSync("/tmp/opencode/0003_seed_catalog.sql", sql);
+}
+
 const target = Number(process.argv[2] ?? 97);
 const seen = new Set(["maya", "aria", "sana"]);
 const rows = [];
 
-for (let batch = 1; rows.length < target; batch++) {
-  const count = Math.min(12, target - rows.length);
-  process.stderr.write(`batch ${batch}: requesting ${count}… `);
-  let arr;
+// resume from a previous partial run
+const partialPath = path.join(root, "replica/personas.json");
+if (fs.existsSync(partialPath)) {
   try {
-    arr = await genBatch(batch, count);
-  } catch (err) {
-    process.stderr.write(`FAILED: ${err.message}\n`);
-    if (batch > 16) break;
+    for (const r of JSON.parse(fs.readFileSync(partialPath, "utf8"))) {
+      const fixed = repair(r);
+      if (!seen.has(fixed.name.toLowerCase())) {
+        seen.add(fixed.name.toLowerCase());
+        rows.push(fixed);
+      }
+    }
+    process.stderr.write(`resumed with ${rows.length}\n`);
+  } catch {
+    /* start fresh */
+  }
+}
+
+let batch = 100;
+while (rows.length < target) {
+  const count = Math.min(8, target - rows.length);
+  process.stderr.write(`batch ${batch}: ${count}… `);
+  let arr = null;
+  for (let attempt = 1; attempt <= 3 && !arr; attempt++) {
+    try {
+      arr = await genBatch(batch, count);
+    } catch (err) {
+      process.stderr.write(`retry ${attempt}: ${err.message} `);
+    }
+  }
+  batch++;
+  if (!arr) {
+    process.stderr.write("giving up on batch\n");
+    if (batch > 160) break;
     continue;
   }
   let added = 0;
@@ -139,26 +192,10 @@ for (let batch = 1; rows.length < target; batch++) {
     rows.push(row);
     added++;
   }
+  writeAll(rows); // incremental save
   process.stderr.write(`+${added} (total ${rows.length})\n`);
 }
 
 if (rows.length < target) throw new Error(`Only generated ${rows.length}/${target} personas`);
-
-const sql = [
-  "-- Seed: persona catalog (generated originals, clean-room, real-people voice). See replica/personas.json.",
-  "insert into personas (name, tagline, bio, vibe_tags, category, system_prompt, intro_message) values",
-  rows
-    .map(
-      (r) =>
-        `(${sqlStr(r.name)}, ${sqlStr(r.tagline)}, ${sqlStr(r.bio)}, array[${r.vibe_tags.map(sqlStr).join(",")}], ${sqlStr(
-          r.category,
-        )}, ${sqlStr(r.system_prompt)}, ${sqlStr(r.intro_message)})`,
-    )
-    .join(",\n"),
-  "on conflict do nothing;",
-].join("\n");
-
-fs.mkdirSync(path.join(root, "replica"), { recursive: true });
-fs.writeFileSync(path.join(root, "replica/personas.json"), JSON.stringify(rows, null, 2));
-fs.writeFileSync(path.join(root, "supabase/migrations/0003_seed_catalog.sql"), sql);
+writeAll(rows);
 console.log(`wrote ${rows.length} personas -> supabase/migrations/0003_seed_catalog.sql`);
