@@ -12,6 +12,8 @@ A subscription chat product where every "person" is an AI persona — a catalog 
 
 ## Pipeline
 
-Recon ✅ → Architecture ✅ → **Design** → Build → Backend/AI → Test → Parity → Market → Brand → Launch → Deploy → Operate
+Recon ✅ → Architecture ✅ → Design ✅ → **Build (in progress)** → Backend/AI → Test → Parity → Market → Brand → Launch → Deploy → Operate
+
+Live today: web vertical slice on Supabase (`chat-bot`), AI replies streamed from **Claude Haiku 5.5** via OpenCode Go.
 
 The `product-pipeline` skill (global) maps every phase to the skills, artifacts and gates it needs.

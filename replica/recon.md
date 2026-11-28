@@ -211,6 +211,7 @@ Per-turn shape (measured against category norms): persona system prompt ~800–1
 ### Bottom line
 
 - **Recommended stack:** Claude Haiku 5.5 as default chat model (route paying users' "deep mode" to Sonnet 5.5 / GPT-5.6-class sparingly), Gemini Flash-Lite TTS for voice notes, ElevenLabs Flash as the premium voice, FLUX.2-klein-class images with Nano Banana batch as fallback.
+- **Verified live (2026-11-28):** Haiku 5.5 streams through the **OpenCode Go** endpoint; per-reply cost logged from provider usage (448 in / 113 out = **101 µUSD**). Gemini 3.5 Flash via Console is **~15× Haiku** ($1.50/$9.00) — a paid-tier upgrade at most, never the free tier.
 - **AI COGS per average paying user: ~$1.50–3.00/mo** → **70–85% gross margin at $9.99**; free tier costs ~$0.15–0.55/user/mo (absorbed at any realistic conversion ≥3%).
 - Photo and voice quotas are the margin levers: unlimited photos at standard Nano Banana pricing on a $9.99 plan can cost more than the subscription itself.
 - Pricing benchmark: $9.99/mo, $94.99/yr (category anchor: c.ai+), with a $4.99 light tier — proven by c.ai's lite plan.

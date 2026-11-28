@@ -21,6 +21,8 @@ Date: 2026-11-28 · Stack gate: confirmed by user (default TS stack, native IAP 
 
 ADRs: 001 TS monorepo (one language mobile+web) · 002 Supabase bundle · 003 Drizzle · 004 in-app AI gateway, model-per-tier · 005 native IAP + Stripe with backend receipt validation · 006 Inngest · 007 persona prompts as data + eval harness · 008 monolith, no microservices · 009 UI + motion libraries (below).
 
+**ADR-004 note (live, 2026-11-28):** default provider is **Claude Haiku 5.5 via the OpenCode Go endpoint** (`https://opencode.ai/inference/go`, OpenAI-compatible; requires `x-opencode-session` per conversation + client user-agent). Go is dev-only per its coding-agent terms — production runs the same model via Console pay-as-you-go (`/inference/openai/v1`, credits) or direct Anthropic. All three share one `ModelSpec` registry entry, so switching is config.
+
 **UI & motion libraries (ADR-009, via `pick-ui-library`):**
 
 | concern | web | mobile (Expo) |
