@@ -48,10 +48,10 @@ function repair(row) {
 }
 
 function cleanJson(text) {
-  const t = text.replace(/```(?:json)?/gi, "").trim();
+  const t = String(text ?? "").replace(/```(?:json)?/gi, "").trim();
   const s = t.indexOf("[");
   const e = t.lastIndexOf("]");
-  if (s === -1 || e === -1) throw new Error("no JSON array");
+  if (s === -1 || e === -1) throw new Error(`no JSON array (len ${t.length}): ${JSON.stringify(t.slice(0, 160))}`);
   return JSON.parse(t.slice(s, e + 1));
 }
 
@@ -82,13 +82,18 @@ Return only the array, no prose.`;
     body: JSON.stringify({
       model: MODEL,
       messages: [{ role: "user", content: prompt }],
-      max_tokens: 2600,
+      max_tokens: 8000,
       temperature: 0.95,
+      reasoning_effort: "low",
     }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
-  return cleanJson(json.choices?.[0]?.message?.content ?? "");
+  const content = json.choices?.[0]?.message?.content;
+  if (!content) {
+    console.error("EMPTY:", JSON.stringify({ finish: json.choices?.[0]?.finish_reason, keys: Object.keys(json.choices?.[0]?.message ?? {}), message: json.choices?.[0]?.message, error: json.error }).slice(0, 700));
+  }
+  return cleanJson(content ?? "");
 }
 
 function toRow(p) {

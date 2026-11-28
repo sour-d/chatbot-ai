@@ -81,8 +81,8 @@ export interface MemoryRow {
   updatedAt: string;
 }
 
-export async function listMemoryRows(userId: string, personaId: string): Promise<MemoryRow[]> {
-  const sb = await supabaseServer();
+export async function listMemoryRows(userId: string, personaId: string, client?: SupabaseClient): Promise<MemoryRow[]> {
+  const sb = client ?? (await supabaseServer());
   const { data, error } = await sb
     .from("memories").select("id, content, pinned, updated_at")
     .eq("user_id", userId).eq("persona_id", personaId)

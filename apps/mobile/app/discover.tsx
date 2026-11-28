@@ -40,7 +40,7 @@ export default function Discover() {
   async function open(persona: Persona) {
     try {
       const convo = await startConversation(persona.id);
-      router.push({ pathname: "/chat/[id]", params: { id: convo.id, name: persona.name } });
+      router.push({ pathname: "/chat/[id]", params: { id: convo.id, name: persona.name, personaId: persona.id } });
     } catch {
       router.push({ pathname: "/chat/[id]", params: { id: "error", name: persona.name } });
     }

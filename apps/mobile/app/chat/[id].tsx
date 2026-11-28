@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, TextInput, Pressable, ScrollView, KeyboardAvoidingView, Platform, Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "@/lib/supabase";
-import { streamMessage } from "@/lib/api";
+import { blockPersona, reportPersona, streamMessage } from "@/lib/api";
 import { FREE_DAILY_LIMIT, type Message } from "@repo/types";
 
 export default function Chat() {
-  const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
+  const { id, name, personaId } = useLocalSearchParams<{ id: string; name?: string; personaId?: string }>();
   const router = useRouter();
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
@@ -82,6 +82,53 @@ export default function Chat() {
 
   const exhausted = !premium && remaining !== null && remaining <= 0;
 
+  function openActions() {
+    Alert.alert(name ?? "Chat", undefined, [
+      { text: "Memory", onPress: () => router.push({ pathname: "/memory", params: { personaId: personaId ?? "", name: name ?? "" } }) },
+      {
+        text: "Report",
+        onPress: () =>
+          Alert.alert("Report", "What's wrong?", [
+            { text: "Harassment", onPress: () => sendReport("harassment") },
+            { text: "Sexual content involving minors", onPress: () => sendReport("sexual_minors") },
+            { text: "Self-harm", onPress: () => sendReport("self_harm") },
+            { text: "Something else", onPress: () => sendReport("other") },
+            { text: "Cancel", style: "cancel" },
+          ]),
+      },
+      {
+        text: `Block ${name ?? ""}`,
+        style: "destructive",
+        onPress: () =>
+          Alert.alert("Block?", "You won't see or chat with this person again.", [
+            { text: "Cancel", style: "cancel" },
+            {
+              text: "Block",
+              style: "destructive",
+              onPress: async () => {
+                try {
+                  if (personaId) await blockPersona(personaId);
+                  router.replace("/discover");
+                } catch {
+                  Alert.alert("Could not block");
+                }
+              },
+            },
+          ]),
+      },
+      { text: "Cancel", style: "cancel" },
+    ]);
+  }
+
+  async function sendReport(reason: string) {
+    try {
+      if (personaId) await reportPersona(personaId, reason);
+      Alert.alert("Report sent", "Thank you — we'll review it.");
+    } catch {
+      Alert.alert("Could not send the report");
+    }
+  }
+
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 bg-bg">
       <View className="flex-row items-center border-b border-border px-3 py-3">
@@ -91,6 +138,9 @@ export default function Chat() {
         <Text className="ml-1 text-base font-semibold text-text">
           {name ?? "Chat"} <Text className="text-xs text-muted">AI</Text>
         </Text>
+        <Pressable onPress={openActions} className="ml-2 px-2 py-1" accessibilityLabel="Chat options">
+          <Text className="text-base text-muted">⋯</Text>
+        </Pressable>
         <View className="ml-auto">
           {premium ? (
             <Text className="rounded-pill bg-accent-soft px-2 py-0.5 text-xs font-medium text-text">Premium</Text>

@@ -17,6 +17,57 @@ export async function startConversation(personaId: string): Promise<{ id: string
   return json.conversation;
 }
 
+export interface MemoryRow { id: string; content: string; pinned: boolean; updatedAt?: string }
+
+export async function listMemories(personaId: string): Promise<MemoryRow[]> {
+  const res = await fetch(`${API_URL}/api/memories?personaId=${personaId}`, { headers: await authHeader() });
+  if (!res.ok) throw new Error("memories");
+  return ((await res.json()) as { memories: MemoryRow[] }).memories;
+}
+
+export async function addMemory(personaId: string, content: string): Promise<MemoryRow> {
+  const res = await fetch(`${API_URL}/api/memories`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(await authHeader()) },
+    body: JSON.stringify({ personaId, content }),
+  });
+  if (!res.ok) throw new Error("add memory");
+  return ((await res.json()) as { memory: MemoryRow }).memory;
+}
+
+export async function patchMemory(id: string, patch: { content?: string; pinned?: boolean }): Promise<MemoryRow> {
+  const res = await fetch(`${API_URL}/api/memories/${id}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json", ...(await authHeader()) },
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) throw new Error("update memory");
+  return ((await res.json()) as { memory: MemoryRow }).memory;
+}
+
+export async function deleteMemory(id: string): Promise<void> {
+  const res = await fetch(`${API_URL}/api/memories/${id}`, { method: "DELETE", headers: await authHeader() });
+  if (!res.ok) throw new Error("delete memory");
+}
+
+export async function reportPersona(personaId: string, reason: string, detail?: string): Promise<void> {
+  const res = await fetch(`${API_URL}/api/reports`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(await authHeader()) },
+    body: JSON.stringify({ personaId, reason, detail }),
+  });
+  if (!res.ok) throw new Error("report");
+}
+
+export async function blockPersona(personaId: string): Promise<void> {
+  const res = await fetch(`${API_URL}/api/blocks`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(await authHeader()) },
+    body: JSON.stringify({ personaId }),
+  });
+  if (!res.ok) throw new Error("block");
+}
+
 export interface StreamHandlers {
   onMeta?: (m: { remaining: number }) => void;
   onDelta: (text: string) => void;
