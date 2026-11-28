@@ -28,6 +28,6 @@
 
 ## Test account (already seeded)
 
-`test@local.dev` / `test-password-123` — a confirmed user with a profile and one Maya
+`test@local.dev` / `test-password-123` — on /auth/sign-in click **"Use a password instead"**. A confirmed user with a profile and one Maya
 conversation, created for API/e2e testing. Password sign-in is not in the UI (OTP is the
 product flow); use the API or Supabase dashboard to exercise it.

@@ -6,7 +6,9 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 
 export default function SignIn() {
   const router = useRouter();
+  const [mode, setMode] = useState<"otp" | "password">("otp");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [sent, setSent] = useState(false);
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,6 +34,15 @@ export default function SignIn() {
     else router.replace("/discover");
   }
 
+  async function signInWithPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    const { error } = await supabaseBrowser().auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (error) setError(error.message);
+    else router.replace("/discover");
+  }
+
   async function google() {
     await supabaseBrowser().auth.signInWithOAuth({
       provider: "google",
@@ -44,19 +55,46 @@ export default function SignIn() {
       <h1 className="text-lg font-semibold">Welcome in</h1>
       <p className="mt-2 text-sm text-muted">One account, a hundred someone&apos;s.</p>
 
-      {!sent ? (
-        <form onSubmit={sendOtp} className="mt-6 space-y-4">
+      {mode === "password" ? (
+        <form onSubmit={signInWithPassword} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium">Email</label>
+            <label htmlFor="email-pw" className="block text-sm font-medium">Email</label>
             <input
-              id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              id="email-pw" type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com" autoComplete="email"
+              className="mt-1.5 min-h-11 w-full rounded-md bg-surface px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            />
+          </div>
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium">Password</label>
+            <input
+              id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
               className="mt-1.5 min-h-11 w-full rounded-md bg-surface px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-accent"
             />
           </div>
           <button type="submit" disabled={busy}
             className="min-h-11 w-full rounded-md bg-accent font-semibold text-on-accent hover:opacity-90 disabled:opacity-40">
-            {busy ? "Sending…" : "Send me a code"}
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+          <button type="button" onClick={() => { setMode("otp"); setError(null); }}
+            className="w-full text-sm text-muted underline-offset-2 hover:underline">
+            Use a sign-in link instead
+          </button>
+        </form>
+      ) : !sent ? (
+        <form onSubmit={sendOtp} className="mt-6 space-y-4">
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium">Email</label>
+            <input
+              id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com" autoComplete="email"
+              className="mt-1.5 min-h-11 w-full rounded-md bg-surface px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            />
+          </div>
+          <button type="submit" disabled={busy}
+            className="min-h-11 w-full rounded-md bg-accent font-semibold text-on-accent hover:opacity-90 disabled:opacity-40">
+            {busy ? "Sending…" : "Send me a sign-in link"}
           </button>
           <div className="flex items-center gap-3 text-xs text-muted">
             <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
@@ -64,6 +102,10 @@ export default function SignIn() {
           <button type="button" onClick={google}
             className="min-h-11 w-full rounded-md bg-surface-2 font-medium hover:opacity-90">
             Continue with Google
+          </button>
+          <button type="button" onClick={() => { setMode("password"); setError(null); }}
+            className="w-full text-sm text-muted underline-offset-2 hover:underline">
+            Use a password instead
           </button>
         </form>
       ) : (
