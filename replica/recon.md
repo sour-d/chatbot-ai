@@ -42,12 +42,12 @@ Pick a person from a catalog of 100, text them 1-on-1 — they remember you, hav
 | S03 | Onboarding picker | after signup | pick first 1–3 personas (guided) | card carousel, vibe tags, skip | first-run, skipped |
 | S04 | Discover / catalog | bottom tab 1 | browse 100 personas: featured, categories, vibes, search | grid, search bar, filter chips, cards | empty (no results), loading, offline |
 | S05 | Persona profile | tap a card | bio, vibe tags, intro message sample, gallery preview, Start chat CTA | hero header, tag chips, CTA button, gallery strip | loading, error |
-| S06 | Chat (core) | Start chat | 1-on-1 conversation with the persona | message list, streaming bubbles, typing indicator, composer, attach (photo/voice), persona header | empty (intro msg), loading, streaming, error, rate-limited, offline, content-filtered |
+| S06 | Chat (core) | Start chat | 1-on-1 conversation with the persona | message list, streaming bubbles, typing, composer, photo attach, locked teasers, paywall bar | empty, loading, streaming, error, rate-limited (locked teasers shown), photo sending, offline, filtered |
 | S07 | Voice message | in chat composer | record/send voice; play persona TTS voice notes | record button, waveform player, duration | recording, playing, denied mic permission, too long |
 | S08 | Photo request / selfie | in chat or persona profile | persona "sends" a selfie; user gallery | request button, image card, regenerate, locked overlay (free tier) | generating, delivered, failed, paywalled, quota reached |
 | S09 | Memory editor | persona header → memory | view what she remembers; edit, pin, delete | memory list, pin toggle, edit sheet, delete | empty, filled, confirm-delete |
 | S10 | My companions | bottom tab 2 | all ongoing chats, unread badges, last message | list rows, unread dot, swipe actions | empty, unread, archived |
-| S11 | Paywall | any free-limit hit, or Settings | tiers, prices, benefits | plan cards, monthly/annual toggle, CTA, restore purchases | free, limit-hit, subscribed, cancelled, error |
+| S11 | Paywall | locked teaser / inline bar / Settings | tiers, prices, benefits | two plan cards (yearly featured), benefits, auto-renew disclosure, CTA | free, limit-hit, subscribed, cancelled, error |
 | S12 | Profile & settings | bottom tab 4 | account, subscription mgmt, notification prefs, content prefs, delete account | rows, toggles, links, danger zone | signed-in, signed-out, subscribed, deleted |
 | S13 | Web app | / on browser | responsive S04–S12 | same components, wide layout | same as above |
 
@@ -66,7 +66,7 @@ F02 Discover a new persona
 
 F03 Core chat loop
     S06 (send -> typing -> streaming reply)
-    edge: free daily limit hit (-> paywall interstitial), content filter
+    edge: free daily limit hit -> 2 locked teasers + inline unlock bar (canned, no AI cost), content filter
     triggers a refusal (state shown inline), network drop mid-stream
 
 F04 Voice message
@@ -92,6 +92,10 @@ F08 Re-engagement
 F09 Switch persona
     S10 -> S06 (other conversation)
     edge: unread badge clearing, archived chat
+
+F11 Send a photo
+    S06 (attach -> upload -> image bubble -> persona responds)
+    edge: over 5MB, wrong type, upload denied, no network
 
 F10 Account management
     S12 -> manage subscription / delete account
@@ -157,7 +161,7 @@ Relationships: User 1-n Conversation, Persona 1-n Conversation, Conversation 1-n
 
 ## Feature matrix
 
-See `features.csv`. Must: 20, should: 8, could: 8, skip: 4.
+See `features.csv`. Must: 26, should: 9, could: 13, skip: 0. Funnel mechanics: `replica/membership-funnel.md`.
 
 ## Out of scope (cannot or should not be cloned)
 

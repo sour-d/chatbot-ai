@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/legal/layout,_N_T_/legal/privacy/layout,_N_T_/legal/privacy/page,_N_T_/legal/privacy"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/84819f33e13ae8ff452cbe501aff142f8abd31b7efb5e75f61e3e1121c37d439/$/legal/privacy",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/legal/privacy/page"
+    },
+    "isFallback": false
+  }
+}

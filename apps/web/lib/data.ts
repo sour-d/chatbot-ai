@@ -57,12 +57,13 @@ export async function listConversations(userId: string): Promise<(Conversation &
 export async function listMessages(conversationId: string, userId: string): Promise<Message[]> {
   const sb = await supabaseServer();
   const { data, error } = await sb
-    .from("messages").select("id, conversation_id, role, type, text, created_at")
+    .from("messages").select("id, conversation_id, role, type, text, image_url, locked, created_at")
     .eq("conversation_id", conversationId).eq("user_id", userId).order("created_at").limit(200);
   if (error) throw error;
   return (data ?? []).map((m) => ({
     id: m.id, conversationId: m.conversation_id, role: m.role as Message["role"],
-    type: m.type as Message["type"], text: m.text, createdAt: m.created_at,
+    type: m.type as Message["type"], text: m.text, imageUrl: m.image_url ?? null,
+    locked: Boolean(m.locked), createdAt: m.created_at,
   }));
 }
 

@@ -60,3 +60,20 @@ Tokens are shared with web via `apps/mobile/tailwind.config.js` (mirrors `replic
 keep it in sync when the palette changes. Native auth uses `Authorization: Bearer` — the API
 (`/api/conversations`, `/api/chat/...`) accepts both cookie and bearer sessions.
 Next mobile steps: memory screen, report/block sheet, push notifications, App Store/Play IAP.
+
+## Tests (Playwright)
+
+A running dev server owns `.next`, so e2e/prod builds use an isolated dist dir:
+
+```bash
+# 1. isolated production build + server
+cd apps/web
+NEXT_DIST_DIR=.next-e2e pnpm next build
+NEXT_DIST_DIR=.next-e2e pnpm next start -p 3002
+
+# 2. run the suite against it (no model calls — SSE/upload are mocked)
+cd ../..
+E2E_BASE_URL=http://localhost:3002 pnpm e2e
+```
+
+Screenshots for design review land in `/tmp/opencode/shots` (`e2e/screens.spec.ts`).

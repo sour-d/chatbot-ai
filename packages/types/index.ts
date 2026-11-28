@@ -26,6 +26,8 @@ export interface Message {
   role: Role;
   type: MessageType;
   text: string | null;
+  imageUrl?: string | null;
+  locked?: boolean;
   createdAt: string;
   pending?: boolean; // client-side optimistic state
 }

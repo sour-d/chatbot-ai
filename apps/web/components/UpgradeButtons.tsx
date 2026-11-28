@@ -30,36 +30,53 @@ export function UpgradeButtons({ premium }: { premium: boolean }) {
 
   if (premium) {
     return (
-      <button
-        onClick={() => go("portal")} disabled={busy !== null}
-        className="min-h-11 w-full rounded-md bg-surface-2 font-semibold hover:opacity-90 disabled:opacity-40"
-      >
-        {busy === "portal" ? "Opening…" : "Manage subscription"}
-      </button>
+      <div className="rounded-2xl border border-border bg-surface p-5 shadow-card">
+        <p className="text-base font-semibold">Your plan</p>
+        <p className="mt-1 text-sm text-muted">Premium · renews automatically · cancel anytime in the portal.</p>
+        <button
+          onClick={() => go("portal")} disabled={busy !== null}
+          className="mt-4 min-h-11 w-full rounded-md bg-surface-2 font-semibold hover:brightness-[.98] disabled:opacity-40"
+        >
+          {busy === "portal" ? "Opening…" : "Manage subscription"}
+        </button>
+      </div>
     );
   }
 
   return (
-    <div className="space-y-3">
-      <button
-        onClick={() => go("annual")} disabled={busy !== null}
-        className="relative min-h-12 w-full rounded-md bg-accent font-semibold text-on-accent hover:opacity-90 disabled:opacity-40"
-      >
-        <span className="absolute -top-2.5 right-3 rounded-pill bg-success px-2 py-0.5 text-xs font-medium text-white">Save 20%</span>
-        {busy === "annual" ? "Opening…" : "Yearly — $94.99"}
-      </button>
-      <button
-        onClick={() => go("monthly")} disabled={busy !== null}
-        className="min-h-11 w-full rounded-md bg-surface-2 font-semibold hover:opacity-90 disabled:opacity-40"
-      >
-        {busy === "monthly" ? "Opening…" : "Monthly — $9.99"}
-      </button>
-      <p className="text-xs text-muted">Cancel anytime in one click. Test mode — no real charges.</p>
-      <p className="text-xs text-muted">
-        Paid plans renew automatically until cancelled; cancel in Settings → Manage subscription. Prices in USD, taxes
-        may apply. <a href="/legal/terms" className="underline-offset-2 hover:underline">Terms</a> ·{" "}
-        <a href="/legal/privacy" className="underline-offset-2 hover:underline">Privacy</a>. Personas are AI, not
-        real people.</p>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="relative order-1 rounded-2xl border-2 border-accent bg-surface p-5 shadow-pop sm:order-2">
+        <span className="absolute -top-3 left-5 rounded-pill bg-accent px-2.5 py-0.5 text-[11px] font-bold text-on-accent">
+          2 months free
+        </span>
+        <p className="text-sm font-semibold text-muted">Yearly</p>
+        <p className="mt-1 text-3xl font-bold tracking-tight">$94.99</p>
+        <p className="text-xs text-muted">$7.92/month · billed once</p>
+        <button
+          onClick={() => go("annual")} disabled={busy !== null}
+          className="mt-4 min-h-12 w-full rounded-md bg-accent font-semibold text-on-accent hover:brightness-105 disabled:opacity-40"
+        >
+          {busy === "annual" ? "Opening…" : "Unlock everything"}
+        </button>
+        <p className="mt-3 text-center text-[11px] text-muted">Cancel in one click. Test mode — no real charge.</p>
+      </div>
+
+      <div className="order-2 rounded-2xl border border-border bg-surface p-5 shadow-card sm:order-1">
+        <p className="text-sm font-semibold text-muted">Monthly</p>
+        <p className="mt-1 text-3xl font-bold tracking-tight">$9.99</p>
+        <p className="text-xs text-muted">billed monthly</p>
+        <button
+          onClick={() => go("monthly")} disabled={busy !== null}
+          className="mt-4 min-h-11 w-full rounded-md bg-surface-2 font-semibold hover:brightness-[.98] disabled:opacity-40"
+        >
+          {busy === "monthly" ? "Opening…" : "Go monthly"}
+        </button>
+        <ul className="mt-4 space-y-1.5 text-xs text-muted">
+          <li>· Unlimited messages</li>
+          <li>· Deeper memory, pinned facts</li>
+          <li>· Priority replies</li>
+        </ul>
+      </div>
     </div>
   );
 }

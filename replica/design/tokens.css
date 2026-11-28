@@ -3,10 +3,10 @@
    Accent is a PLACEHOLDER until replica-brand runs. */
 
 :root {
-  --color-bg: #ffffff;
-  --color-surface: #f6f5f4;
-  --color-surface-2: #eceae7;
-  --color-border: #e0ddd9;
+  --color-bg: #fbf8f5;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2ece6;
+  --color-border: #e6ded5;
   --color-border-input: #8a8580;
   --color-text: #1b1917;
   --color-text-muted: #5c5651;

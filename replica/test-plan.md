@@ -3,7 +3,7 @@
 Runner: Playwright (chromium), `pnpm e2e`. Base URL: `http://localhost:3000` (override `E2E_BASE_URL`).
 Credentialed flows use the seeded account (`E2E_EMAIL` / `E2E_PASSWORD`).
 
-## Covered (7/7 green, 2026-11-28)
+## Covered (9/9 green, 2026-11-28)
 
 | # | Flow | Notes |
 |---|---|---|
@@ -13,7 +13,9 @@ Credentialed flows use the seeded account (`E2E_EMAIL` / `E2E_PASSWORD`).
 | 4 | Chat streaming | **SSE intercepted** — verifies UI streaming, optimistic bubble and done event with **no model call/cost** |
 | 5 | Memory editor | add → pin → delete (covers RLS-scoped API + confirm dialog) |
 | 6 | Report dialog | reason select → toast confirmation (writes a report row; cleaned from dev DB) |
-| 7 | Paywall state | premium account shows "You're on Premium" + Manage subscription |
+| 7 | Locked teasers at limit | mocked 402 → blurred bubbles, Unlock CTA, "waiting" bar (no model call) |
+| 8 | Photo attach | upload mocked → image bubble + streamed reply |
+| 9 | Paywall state | premium account shows plan + Manage subscription |
 
 ## Gaps (next rounds)
 

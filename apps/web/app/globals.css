@@ -2,10 +2,10 @@
 
 /* Design tokens — single source: replica/design/tokens.css */
 :root {
-  --color-bg: #ffffff;
-  --color-surface: #f6f5f4;
-  --color-surface-2: #eceae7;
-  --color-border: #e0ddd9;
+  --color-bg: #fbf8f5;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2ece6;
+  --color-border: #e6ded5;
   --color-border-input: #8a8580;
   --color-text: #1b1917;
   --color-text-muted: #5c5651;
@@ -55,3 +55,11 @@ body {
 }
 
 dialog::backdrop { background: var(--color-overlay); }
+
+/* Chat canvas: a quiet warm wash so bubbles have depth without noise */
+.chat-canvas {
+  background:
+    radial-gradient(1200px 500px at 50% -10%, rgba(180, 67, 47, 0.06), transparent 60%),
+    linear-gradient(to bottom, rgba(251, 248, 245, 0.7), rgba(251, 248, 245, 1));
+}
+::selection { background: rgba(180, 67, 47, 0.18); }

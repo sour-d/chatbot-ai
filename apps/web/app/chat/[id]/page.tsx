@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { ChatView } from "@/components/ChatView";
-import { getPersona, getMe, listMessages } from "@/lib/data";
+import { getMe, listMessages } from "@/lib/data";
 import { supabaseServer } from "@/lib/supabase-server";
 import type { Message } from "@repo/types";
 
@@ -16,14 +16,14 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
   if (!me.adult) redirect("/auth/age");
 
   const { data: convo } = await supabase
-    .from("conversations").select("id, persona_id, personas(name, intro_message)")
+    .from("conversations").select("id, persona_id, personas(name, intro_message, avatar_url)")
     .eq("id", id).eq("user_id", userId).single();
   if (!convo) notFound();
 
   const { data: blocked } = await supabase
     .from("blocks").select("persona_id").eq("user_id", userId).eq("persona_id", convo.persona_id).maybeSingle();
   if (blocked) redirect("/chats");
-  const personaRow = convo.personas as unknown as { name: string; intro_message: string };
+  const personaRow = convo.personas as unknown as { name: string; intro_message: string; avatar_url: string | null };
   const personaName = personaRow.name;
 
   let messages: Message[] = await listMessages(id, userId);
@@ -40,6 +40,7 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
       conversationId={id}
       personaName={personaName}
       personaId={convo.persona_id}
+      personaAvatarUrl={personaRow.avatar_url}
       initialMessages={messages}
       initialRemaining={me.usage.remaining ?? 0}
       premium={me.entitlement.tier === "premium"}

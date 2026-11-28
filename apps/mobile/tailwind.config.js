@@ -6,10 +6,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        bg: "#ffffff",
-        surface: "#f6f5f4",
-        "surface-2": "#eceae7",
-        border: "#e0ddd9",
+        bg: "#fbf8f5",
+        surface: "#ffffff",
+        "surface-2": "#f2ece6",
+        border: "#e6ded5",
         input: "#8a8580",
         text: "#1b1917",
         muted: "#5c5651",

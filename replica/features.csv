@@ -12,9 +12,9 @@ Short-term conversation context,chat,must,yes,yes,last 24 messages in prompt
 Long-term memory extraction and recall,chat,must,yes,yes,manual + auto-extraction verified (facts from transcript, deduped, capped 50); prod interval 4 (dev 1)
 Memory editor (view and edit and pin and delete),chat,must,yes,yes,web S09: add/edit/pin/delete + API, verified live
 Multi-conversation list (my chats),chat,must,yes,yes,web S10: previews, relative time, empty state
-Real-person behavior: opinions, boundaries, no sycophancy, no default romance,persona-quality,must,yes,partial,prompt rules + eval harness; verified against generated catalog
+"Real-person behavior: opinions, boundaries, no sycophancy, no default romance",persona-quality,must,yes,partial,prompt rules + eval harness; verified against generated catalog
 Free tier with daily message limit,monetization,must,yes,yes,atomic RPC 25/day + 402 paywall path
-Paywall with monthly and annual plans,monetization,must,yes,yes,S11 /upgrade live; verified checkout -> premium
+Paywall with monthly and annual plans,monetization,must,yes,yes,S11 /upgrade + locked-teaser funnel (2 waiting messages, blurred, Unlock CTA); verified
 Payments via Stripe on web,monetization,must,yes,yes,test-mode checkout + portal + signed idempotent webhook + pull reconcile; verified end-to-end (INR presentment)
 In-app purchases on App Store and Play,monetization,must,yes,no,needs mobile + store accounts
 Premium tier: unlimited messaging,monetization,must,yes,yes,entitlements enforced at send-time; verified premium lifts the cap
@@ -44,3 +44,6 @@ Community marketplace of user characters,network,could,yes,skip,their network is
 Competitors' actual characters and art and lore,content,could,yes,skip,their IP; we write an original 100-persona bible
 Licensed celebrity voices and likenesses,content,could,yes,skip,rights
 Explicit content tier outside store rules,content,could,yes,skip,incompatible with app-store distribution
+Locked teaser messages after the free limit,monetization,must,yes,Canned per persona category; 2 per conversation per day; zero AI cost; blurred with Unlock CTA; verified E2E
+Send photos in chat,chat,must,yes,5MB jpeg/png/webp; private chat-media bucket; 7-day signed URLs; verified E2E (upload mocked)
+Image content moderation for uploads,safety,should,no,Type/size validated; classifier pending

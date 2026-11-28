@@ -21,7 +21,7 @@ export default function Chat() {
     if (!auth.user) return;
 
     const [{ data: msgs }, { data: ent }, { data: usage }] = await Promise.all([
-      supabase.from("messages").select("id, conversation_id, role, type, text, created_at")
+      supabase.from("messages").select("id, conversation_id, role, type, text, locked, created_at")
         .eq("conversation_id", id).eq("user_id", auth.user.id).order("created_at").limit(200),
       supabase.from("entitlements").select("tier").eq("user_id", auth.user.id).maybeSingle(),
       supabase.from("usage_counters").select("msgs_sent")
@@ -31,7 +31,7 @@ export default function Chat() {
     if (msgs) {
       setMessages(msgs.map((m) => ({
         id: m.id, conversationId: m.conversation_id, role: m.role as Message["role"],
-        type: m.type as Message["type"], text: m.text, createdAt: m.created_at,
+        type: m.type as Message["type"], text: m.text, locked: Boolean(m.locked), createdAt: m.created_at,
       })));
     }
     const isPremium = ent?.tier === "premium";
@@ -156,7 +156,13 @@ export default function Chat() {
         </View>
       ) : (
         <ScrollView ref={scrollRef} className="flex-1 px-4 py-3" contentContainerStyle={{ gap: 10 }}>
-          {messages.map((m) => (
+          {messages.map((m) =>
+            m.locked ? (
+              <View key={m.id} className="max-w-[80%] self-start rounded-lg rounded-bl-sm border border-accent/30 bg-surface px-3.5 py-2.5">
+                <Text className="text-base text-text">{m.type === "photo" ? "📷 photo" : "••••••••••"}</Text>
+                <Text className="mt-1 text-[11px] text-muted">Locked — upgrade on the web to read it</Text>
+              </View>
+            ) : (
             <View
               key={m.id}
               className={
@@ -169,7 +175,8 @@ export default function Chat() {
                 {m.text || (m.id.startsWith("stream-") ? "…" : "")}
               </Text>
             </View>
-          ))}
+            )
+          )}
         </ScrollView>
       )}
 

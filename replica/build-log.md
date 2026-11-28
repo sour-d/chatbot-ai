@@ -24,3 +24,6 @@ Harder than expected: streaming + persistence interleaving (assistant row persis
 | 2026-11-28 | Mobile parity | done | memory screen (add/pin/delete) + report/block actions via Alert menu; memory/report/block APIs now accept bearer tokens; mobile tsc clean |
 | 2026-11-28 | Phase 6: Playwright E2E | done | 7/7 green in 19.5s, no model calls (chat SSE mocked): auth guard, sign-in, search, streaming UI, memory CRUD, report, paywall |
 | 2026-11-28 | Phase 9: brand | done (working) | Kithra + terracotta palette applied web/mobile; tokens + legal + metadata updated; contrast 19/0; sweep clean; E2E 7/7 green. Trademark/domain checks pending |
+| 2026-11-28 | UI overhaul v2 | done | warm canvas + white cards, gradient avatars, richer persona cards, hero + category chips, chat with avatars/timestamps/typing, split sign-in, pricing cards. Fixed root cause: dev server clobbered `.next` (isolated `NEXT_DIST_DIR` for e2e builds) |
+| 2026-11-28 | Locked-teaser funnel | done | free limit → 2 canned locked messages (blurred + Unlock), photo teaser, inline bar, draft restored; 2/conversation/day; zero AI cost; mobile shows locked too |
+| 2026-11-28 | Photo messages | done | attach → private bucket → signed URL → image bubble; 5MB limit; E2E covers upload path |
